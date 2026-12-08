@@ -3,6 +3,7 @@
 // =========================
 import { Mail } from 'lucide-react'
 import { dateText } from '../../shared/format.js'
+import { MonogramMark } from '../../shared/ui.jsx'
 import { Slideshow, useInv } from './motion.jsx'
 
 export default function Cover({ aSlides, onOpen }) {
@@ -16,6 +17,7 @@ export default function Cover({ aSlides, onOpen }) {
         <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sky-300">The Wedding Of</p>
         <h1 className="my-1.5 font-display text-4xl font-bold tracking-tight drop-shadow">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h1>
         <p className="text-[11px] uppercase tracking-widest text-slate-200">{dateText(vCfg.EventDate)}</p>
+        <MonogramMark nHeight={64} className="mx-auto mt-6" />
       </div>
       <div className="relative w-full space-y-3">
         <div className="rounded-2xl border border-white/20 bg-slate-950/45 p-4 shadow-xl backdrop-blur-md">

@@ -3,6 +3,7 @@
 // =========================
 import { X } from 'lucide-react'
 import igLogo from './ig-logo.webp'
+import monogramImg from './monogram.webp'
 
 const vBTN = {
   dark: 'bg-slate-900 hover:bg-blue-600 text-white shadow-sm',
@@ -123,14 +124,23 @@ export function Segmented({ aOptions, sValue, onChange }) {
 
 export const Spinner = ({ sText = 'Memuat…' }) => <div className="py-16 text-center text-sm text-slate-500">{sText}</div>
 
+// Monogram AA (silver, latar transparan). Rasio lebar:tinggi = 360:311
+export const nMONO_RATIO = 360 / 311
+
+// Logo monogram polos (dipakai di undangan, di atas latar gelap/foto)
+export function MonogramMark({ nHeight = 56, className = '' }) {
+  return (
+    <img src={monogramImg} alt="Monogram Anti & Asep" width={Math.round(nHeight * nMONO_RATIO)} height={nHeight}
+      className={`drop-shadow-[0_2px_8px_rgba(0,0,0,.55)] ${className}`} draggable={false} />
+  )
+}
+
+// Ikon admin: monogram silver di kotak navy (silver kurang terbaca di atas putih)
 export function Monogram({ nSize = 48, className = '' }) {
   return (
-    <svg width={nSize} height={nSize} viewBox="0 0 120 120" className={className} role="img" aria-label="Monogram">
-      <rect x="6" y="6" width="108" height="108" rx="28" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2.5" />
-      <circle cx="60" cy="21" r="3.5" fill="#2563EB" />
-      <path d="M30 90 50 32 70 90M37.5 70h25" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M50 90 70 32 90 90M57.5 70h25" stroke="#2563EB" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </svg>
+    <span className={`grid shrink-0 place-items-center rounded-[28%] bg-slate-900 ${className}`} style={{ width: nSize, height: nSize }}>
+      <img src={monogramImg} alt="Monogram" style={{ width: nSize * 0.72 }} draggable={false} />
+    </span>
   )
 }
 

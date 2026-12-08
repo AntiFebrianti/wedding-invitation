@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { CalendarPlus, Clock, Crown, MapPin, Navigation, Video } from 'lucide-react'
 import { calUrl, dateText, eventTarget, hm, igUrl, mapsUrl } from '../../shared/format.js'
 import { cdn } from '../../shared/media.js'
-import { IgLogo } from '../../shared/ui.jsx'
+import { IgLogo, MonogramMark } from '../../shared/ui.jsx'
 import { coverSlides, vDEF_PORTRAIT } from './defaults.js'
 import { BlurImg, Reveal, Slideshow, Typewriter, useAnim, useInv } from './motion.jsx'
 
@@ -72,6 +72,7 @@ export default function InvitationTop() {
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/10 via-slate-950/35 to-slate-950/85" />
         {g.Vip && <span className="absolute right-4 top-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-sky-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow"><Crown size={11} />VIP</span>}
         <div className="relative">
+          <MonogramMark nHeight={48} className="mx-auto mb-3" />
           <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-sky-300">We Are Getting Married</span>
           {/* Blok nama selebar nama; hashtag rata kanan di ujung blok (seperti tanda tangan) */}
           <div className="mx-auto w-fit">
