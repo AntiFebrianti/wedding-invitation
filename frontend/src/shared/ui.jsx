@@ -2,8 +2,8 @@
 // KOMPONEN UI ADMIN (slate + blue, rounded-2xl)
 // =========================
 import { X } from 'lucide-react'
-import igLogo from './ig-logo.webp'
-import monogramImg from './monogram.webp'
+import igLogo from '../assets/icons/ig-logo.webp'
+import monogramImg from '../assets/brand/monogram.webp'
 
 const vBTN = {
   dark: 'bg-slate-900 hover:bg-blue-600 text-white shadow-sm',
