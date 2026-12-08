@@ -9,6 +9,7 @@ import { ago } from '../../shared/format.js'
 import { useToast } from '../../shared/Toast.jsx'
 import { Btn, Card, Field, Input, Select, Spinner } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
+import MonitorCard from './MonitorCard.jsx'
 
 function Categories({ aCats, act }) {
   const [sNew, setNew] = useState('')
@@ -127,6 +128,7 @@ export default function SettingsPage() {
     <>
       <PageHead sTitle="Sistem" />
       <div className="grid gap-6 lg:grid-cols-2">
+        <MonitorCard />
         <Categories aCats={v.Categories} act={actMerge} />
         <Senders aSenders={v.Senders} act={actMerge} />
         <Card sTitle="Ekspor & cadangan" sSub="Simpan cadangan di tempat aman: berisi nomor WA tamu" vIcon={Database}>

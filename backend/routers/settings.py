@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from core.auth_deps import get_current_user
 from core.database import get_db
 from core.response import run
-from services.settings import settings_service as svc
+from services.settings import monitor_service, settings_service as svc
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -65,3 +65,9 @@ def delete_sender(iSenderId: int, vUser: dict = Depends(get_current_user)):
 @router.post("/password")
 def change_password(vBody: PasswordIn, vUser: dict = Depends(get_current_user)):
     return run(lambda: svc.change_password(get_db(), vUser, vBody.oldPassword, vBody.newPassword), "Password diganti")
+
+
+@router.get("/monitor")
+def get_monitor(vUser: dict = Depends(get_current_user)):
+    """Kapasitas MongoDB & Cloudinary + waktu respons (dipanggil saat admin menekan Cek sekarang)."""
+    return run(monitor_service.monitor)
