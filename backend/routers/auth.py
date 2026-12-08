@@ -4,6 +4,7 @@
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
+from core.admin_gate import gate_cookie_params, gate_enabled, gate_open, key_matches, require_gate
 from core.auth_deps import get_current_user
 from core.database import get_db
 from core.errors import AppError
@@ -19,7 +20,29 @@ class LoginIn(BaseModel):
     password: str = Field(max_length=64)
 
 
-@router.post("/login")
+class GateIn(BaseModel):
+    key: str = Field(max_length=200)
+
+
+@router.get("/gate")
+def gate_status(vRequest: Request):
+    """Apakah perangkat ini boleh melihat halaman admin."""
+    return res(1, "OK", {"Open": gate_open(vRequest)})
+
+
+@router.post("/gate")
+def gate_unlock(vBody: GateIn):
+    """Daftarkan perangkat: kunci cocok -> pasang cookie gerbang. Salah -> 404 (tanpa petunjuk)."""
+    if not gate_enabled():
+        return res(1, "OK", {"Open": True})
+    if not key_matches(vBody.key):
+        return res(0, "Not Found", None, 404)
+    vResponse = res(1, "OK", {"Open": True})
+    vResponse.set_cookie(**gate_cookie_params())
+    return vResponse
+
+
+@router.post("/login", dependencies=[Depends(require_gate)])
 def login(vBody: LoginIn):
     try:
         vMe, sToken = svc.login(get_db(), vBody.username, vBody.password)

@@ -5,12 +5,14 @@
 # =========================
 from fastapi import HTTPException, Request
 
+from core.admin_gate import require_gate
 from core.database import col, get_db
 from core.security import create_session_token, decode_session_token, nRENEW_AFTER_SECONDS, sCOOKIE_NAME
 from core.timeutil import now_utc
 
 
 def get_current_user(vRequest: Request) -> dict:
+    require_gate(vRequest)   # perangkat belum terdaftar -> 404
     sToken = vRequest.cookies.get(sCOOKIE_NAME)
     if not sToken:
         raise HTTPException(status_code=401, detail="Belum login")

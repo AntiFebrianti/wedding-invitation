@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     CLOUDINARY_API_KEY: str = ""
     CLOUDINARY_API_SECRET: str = ""
     CLOUDINARY_FOLDER: str = "undangan-anti-asep"
+    # Kunci gerbang admin (kosong = tanpa gerbang). Lihat core/admin_gate.py
+    ADMIN_GATE_KEY: str = ""
 
     # =========================
     # VALIDASI
@@ -39,6 +41,14 @@ class Settings(BaseSettings):
     def _check_db(cls, sValue: str) -> str:
         if sValue not in aALLOWED_DB:
             raise ValueError(f"MONGODB_DB must be one of {aALLOWED_DB}")
+        return sValue
+
+    @field_validator("ADMIN_GATE_KEY")
+    @classmethod
+    def _check_gate(cls, sValue: str) -> str:
+        sValue = (sValue or "").strip()
+        if sValue and len(sValue) < 24:
+            raise ValueError("ADMIN_GATE_KEY is too short (min 24 characters)")
         return sValue
 
     @field_validator("JWT_SECRET_KEY")
