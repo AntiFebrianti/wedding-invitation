@@ -73,8 +73,8 @@ export default function InvitationTop() {
         {g.Vip && <span className="absolute right-4 top-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-sky-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow"><Crown size={11} />VIP</span>}
         <div className="relative">
           <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-sky-300">We Are Getting Married</span>
-          <h1 className="my-1 font-display text-[40px] font-bold leading-none drop-shadow">{sNames}</h1>
-          <p className="text-xs tracking-wide text-slate-200">{dateText(vCfg.EventDate)}{vCfg.Hashtag ? ` — ${vCfg.Hashtag}` : ''}</p>
+          <h1 className="my-1 font-display text-[40px] font-bold leading-none drop-shadow">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h1>
+          <p className="text-sm font-medium tracking-wide text-slate-100">{dateText(vCfg.EventDate)}</p>
         </div>
       </header>
 
@@ -99,7 +99,11 @@ export default function InvitationTop() {
           <p className="mt-1.5 text-[13px] leading-relaxed text-slate-200">{bMuslim ? 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan kami:' : 'Dengan penuh sukacita, kami bermaksud menyelenggarakan pernikahan kami:'}</p>
         </Reveal>
         <Reveal nY={24}><Person p={c.BRIDE} sSide="BRIDE" /></Reveal>
-        <div className="my-2.5 text-center font-display text-3xl font-bold text-sky-300">&amp;</div>
+        <div className="my-3 flex items-center justify-center gap-3">
+          <span className="h-px w-12 bg-white/30" />
+          <span className="font-amp text-3xl italic leading-none text-sky-300">&amp;</span>
+          <span className="h-px w-12 bg-white/30" />
+        </div>
         <Reveal nY={24}><Person p={c.GROOM} sSide="GROOM" /></Reveal>
       </section>
 

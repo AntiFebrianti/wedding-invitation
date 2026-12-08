@@ -14,7 +14,7 @@ export default function Cover({ aSlides, onOpen }) {
       <div className="absolute inset-0 bg-gradient-to-b from-[rgba(9,13,22,.35)] to-[rgba(9,13,22,.88)]" />
       <div className="relative mt-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sky-300">The Wedding Of</p>
-        <h1 className="my-1.5 font-display text-4xl font-bold tracking-tight drop-shadow">{c.BRIDE.NickName} &amp; {c.GROOM.NickName}</h1>
+        <h1 className="my-1.5 font-display text-4xl font-bold tracking-tight drop-shadow">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h1>
         <p className="text-[11px] uppercase tracking-widest text-slate-200">{dateText(vCfg.EventDate)}</p>
       </div>
       <div className="relative w-full space-y-3">

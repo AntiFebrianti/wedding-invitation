@@ -12,6 +12,7 @@
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-arab: "Amiri", serif;
+  --font-amp: "Playfair Display", Georgia, serif;
 }
 
 html, body, #root { height: 100%; }

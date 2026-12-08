@@ -98,7 +98,7 @@ export default function InvitationBottom() {
       <Gifts />
       <footer data-bg="0" className="bg-slate-950/75 px-5 py-10 text-center backdrop-blur-md"><Reveal>
         <Eye>Thank You</Eye>
-        <h3 className="mb-1.5 font-display text-[32px] font-bold">{c.BRIDE.NickName} &amp; {c.GROOM.NickName}</h3>
+        <h3 className="mb-1.5 font-display text-[32px] font-bold">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h3>
         <p className="mx-auto max-w-xs text-[13px] leading-relaxed text-slate-300">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
         <p className="mt-3 text-xs text-slate-400">{g.Religion === 'MUSLIM' ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh." : 'Terima kasih atas doa dan perhatiannya.'}</p>
         {vCfg.Hashtag && <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-400"><Heart size={11} className="text-sky-400" />{vCfg.Hashtag}</p>}
