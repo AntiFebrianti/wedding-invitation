@@ -73,8 +73,12 @@ export default function InvitationTop() {
         {g.Vip && <span className="absolute right-4 top-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-sky-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow"><Crown size={11} />VIP</span>}
         <div className="relative">
           <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-sky-300">We Are Getting Married</span>
-          <h1 className="my-1 font-display text-[40px] font-bold leading-none drop-shadow">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h1>
-          <p className="text-sm font-medium tracking-wide text-slate-100">{dateText(vCfg.EventDate)}</p>
+          {/* Blok nama selebar nama; hashtag rata kanan di ujung blok (seperti tanda tangan) */}
+          <div className="mx-auto w-fit">
+            <h1 className="my-1 font-display text-[40px] font-bold leading-none drop-shadow">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h1>
+            <p className="text-sm font-medium tracking-wide text-slate-100">{dateText(vCfg.EventDate)}</p>
+            {vCfg.Hashtag && <p className="mt-1.5 text-right text-[10px] italic tracking-wide text-sky-200/70">{vCfg.Hashtag}</p>}
+          </div>
         </div>
       </header>
 
