@@ -1,0 +1,5 @@
+# =========================
+# KHUSUS LAPTOP (tidak ikut ke Vercel)
+# pip install -r requirements.txt -r requirements-dev.txt
+# =========================
+uvicorn[standard]>=0.32

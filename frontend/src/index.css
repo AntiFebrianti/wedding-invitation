@@ -1,0 +1,60 @@
+/* =========================
+   TAILWIND + TEMA (admin: slate & blue; undangan: kaca gelap navy)
+   ========================= */
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0F172A;
+  --color-accent: #2563EB;
+  --color-surface: #F1F5F9;
+  --color-success: #059669;
+  --color-danger: #DC2626;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-arab: "Amiri", serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background-color: var(--color-surface);
+  color: #0f172a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Minimal 16px agar Safari iOS tidak auto-zoom saat input disentuh */
+input, select, textarea { font-size: 16px; }
+@media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* =========================
+   ANIMASI UNDANGAN
+   ========================= */
+@keyframes tick { from { transform: translateY(-45%); opacity: 0 } to { transform: none; opacity: 1 } }
+.tick { display: inline-block; animation: tick .35s ease; }
+@keyframes kb { from { transform: scale(1) } to { transform: scale(1.12) } }
+.kb { animation: kb 9s ease-out both; }
+@keyframes blink { 50% { opacity: 0 } }
+.caret { display: inline-block; width: 1px; height: 1em; background: currentColor; margin-left: 2px; vertical-align: -2px; animation: blink 1s step-end infinite; }
+@keyframes spinDisc { to { transform: rotate(360deg) } }
+.spin-disc { animation: spinDisc 6s linear infinite; }
+.cover-ov { transition: transform .8s cubic-bezier(.22,1,.36,1), opacity .6s ease; }
+.cover-ov.opened { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+/* =========================
+   KACA (glassmorphism). .flat = mode ringan tanpa backdrop-filter (HP lambat)
+   ========================= */
+.g-sec { background: rgba(15,23,42,.46); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.12); }
+.g-sec-l { background: rgba(255,255,255,.10); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.14); }
+.g-card { background: rgba(255,255,255,.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 8px 32px rgba(0,0,0,.25); }
+.g-card-d { background: rgba(9,14,26,.58); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(148,163,184,.24); box-shadow: 0 8px 32px rgba(0,0,0,.3); }
+.flat .g-sec, .flat .g-sec-l, .flat .g-card, .flat .g-card-d, .flat .backdrop-blur, .flat .backdrop-blur-md, .flat .backdrop-blur-xl { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.flat .g-sec { background: rgba(15,23,42,.72); }
+.flat .g-sec-l { background: rgba(30,41,59,.55); }
+.flat .g-card { background: rgba(255,255,255,.12); }
+.flat .g-card-d { background: rgba(9,14,26,.78); }
+.phone-scr::-webkit-scrollbar { width: 3px; }
+.phone-scr::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); border-radius: 4px; }
+.desk-grid::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 42px 42px; }

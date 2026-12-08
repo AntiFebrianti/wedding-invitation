@@ -1,0 +1,55 @@
+.env
+.env.*
+!.env.example
+rahasia*.txt
+
+# =========================
+# DOKUMEN PRIBADI / INTERNAL
+# =========================
+*.docx
+*.pdf
+*.xlsx
+*.xls
+*.csv
+backup/
+dump/
+
+# =========================
+# PYTHON
+# =========================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.pyprojectx/
+
+# =========================
+# NODE / FRONTEND
+# =========================
+node_modules/
+frontend/dist/
+.vite/
+npm-debug.log*
+
+# =========================
+# VERCEL
+# =========================
+.vercel/
+
+# =========================
+# IDE & OS
+# =========================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+
+*.vcf
+.pyprojectx/
