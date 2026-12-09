@@ -31,7 +31,7 @@ export default function TemplateEditor({ vContent, onSave, bBusy }) {
   return (
     <Card
       sTitle="Template pesan WhatsApp"
-      sSub={`Salam otomatis: Muslim = salam & basmalah; non-Muslim = "${timeGreet()}" sesuai jam WIB saat dikirim.`}
+      sSub={`Salam otomatis: Muslim = salam & basmalah, ditutup Wassalamu'alaikum; non-Muslim = "${timeGreet()}" (sesuai jam WIB) tanpa salam penutup.`}
       vIcon={FileText}
       vRight={
         <div className="flex gap-2">

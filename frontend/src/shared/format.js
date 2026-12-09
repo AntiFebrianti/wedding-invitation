@@ -58,13 +58,15 @@ export function renderMessage(vCfg, vCouples, vGuest) {
   const sGreet = timeGreet()
   const vVars = {
     salam_pembuka: bMuslim ? "Assalamu'alaikum Warahmatullahi Wabarakatuh.\nBismillahirrahmanirrahim." : sGreet + ',',
-    salam_penutup: bMuslim ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh." : sGreet + '.',
+    salam_penutup: bMuslim ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh." : '',   // non-Muslim: tanpa salam penutup
     nama_tamu: vGuest.FullName,
     nama_mempelai: `${vCouples?.BRIDE?.NickName || 'Anti'} & ${vCouples?.GROOM?.NickName || 'Asep'}`,
     tanggal: vCfg.EventDate ? dateText(vCfg.EventDate) : '(tanggal menyusul)',
     link_undangan: inviteLink(vCfg.Domain, vGuest.Token),
   }
-  return Object.entries(vVars).reduce((s, [k, x]) => s.split(`{${k}}`).join(x), vCfg.WaTpl || '')
+  const sMsg = Object.entries(vVars).reduce((s, [k, x]) => s.split(`{${k}}`).join(x), vCfg.WaTpl || '')
+  // Variabel kosong (mis. salam penutup non-Muslim) tidak boleh meninggalkan baris kosong berlebih
+  return sMsg.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, '\n\n').trim()
 }
 
 // =========================

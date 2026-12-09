@@ -87,9 +87,12 @@ Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untu
 Detail acara, lokasi, dan konfirmasi kehadiran dapat dilihat melalui tautan berikut:
 {link_undangan}
 
-Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir 🙏
 
-{salam_penutup}"""
+{salam_penutup}
+
+Kami yang berbahagia,
+*{nama_mempelai}*"""
 
 # Judul musik bawaan (file audio diunggah admin sendiri; lagu berhak cipta = tanggung jawab pemilik undangan)
 aDEFAULT_MUSIC = [
