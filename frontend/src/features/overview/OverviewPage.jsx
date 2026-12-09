@@ -139,7 +139,7 @@ export default function OverviewPage() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat vIcon={Users} sLabel="Total tamu" nValue={a.Total} sSub={`${a.Vip} VIP${a.Groups ? ` · ${a.Groups} grup (${a.GroupResp} konfirmasi)` : ''}`} />
-        <Stat vIcon={Mail} sLabel="WA terkirim" nValue={`${a.WaSent}/${a.Total}`} sSub={a.WaOpened ? `${a.WaOpened} perlu konfirmasi` : `${a.WaPending} belum dikirim`} sTone="text-emerald-600" />
+        <Stat vIcon={Mail} sLabel="WA terkirim" nValue={`${a.WaSent}/${a.WaTotal}`} sSub={`${a.WaOpened ? `${a.WaOpened} perlu konfirmasi` : `${a.WaPending} belum dikirim`}${a.PrintTotal ? ` · ${a.Printed}/${a.PrintTotal} dicetak` : ''}`} sTone="text-emerald-600" />
         <Stat vIcon={Eye} sLabel="Link dibuka tamu" nValue={a.InvOpened} sSub={`${a.Total - a.InvOpened} belum membuka`} />
         <Stat vIcon={UserCheck} sLabel="Akan hadir" nValue={a.PaxAttend} sSub={`${a.RsvpAttend} tamu · ${a.RsvpDecline} tidak hadir · ${a.RsvpNone} belum`} sTone="text-blue-600" />
       </div>
@@ -154,10 +154,10 @@ export default function OverviewPage() {
                 <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-sm">
                   <b className="text-slate-900">{c.Name}</b>
                   <span className="text-xs text-slate-500">
-                    {c.WaSent}/{c.Total} terkirim · {c.RsvpAttend} hadir ({c.PaxAttend} orang)
+                    {c.WaSent}/{c.WaTotal} terkirim · {c.RsvpAttend} hadir ({c.PaxAttend} orang)
                   </span>
                 </div>
-                <Bar nValue={c.WaSent} nTotal={c.Total} />
+                <Bar nValue={c.WaSent} nTotal={c.WaTotal} />
               </div>
             ))}
             {!v.ByCategory.length && <p className="text-xs text-slate-400">Belum ada kategori.</p>}

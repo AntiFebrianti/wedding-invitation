@@ -55,7 +55,8 @@ export default function SendingPage() {
   const aSenders = vSet.Senders
   const vSender = aSenders.find((s) => s.SenderId === iSender) || aSenders[0]
   const vCatName = Object.fromEntries(aCats.map((c) => [c.CategoryId, c.Name]))
-  const inGroup = (g, c = sCat) => (!c || String(g.CategoryId) === c) && (!sSide || g.Side === sSide)
+  // Tamu perorangan tanpa nomor WA = undangan cetak, tidak masuk antrean kirim
+  const inGroup = (g, c = sCat) => (g.GuestType === 'GROUP' || !!g.WaNo) && (!c || String(g.CategoryId) === c) && (!sSide || g.Side === sSide)
   const aGroup = aGuests.filter((g) => inGroup(g))
   const nSent = aGroup.filter((g) => g.WaStatus === 'SENT').length
   const nOpened = aGroup.filter((g) => g.WaStatus === 'OPENED').length

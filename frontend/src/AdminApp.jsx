@@ -1,6 +1,8 @@
 // =========================
-// DASHBOARD ADMIN (/admin/*): login + 8 menu MYWUDINV001-008
+// DASHBOARD ADMIN (/admin/*): login + 9 menu MYWUDINV001-009
+// Undangan Cetak dimuat terpisah (font poster, QR & PDF cukup besar, hanya diunduh saat menu dibuka)
 // =========================
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './shared/AppLayout.jsx'
 import { AuthProvider } from './shared/AuthContext.jsx'
@@ -15,11 +17,15 @@ import StoriesPage from './features/stories/StoriesPage.jsx'
 import GiftsPage from './features/gifts/GiftsPage.jsx'
 import WishesPage from './features/wishes/WishesPage.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
+import { Spinner } from './shared/ui.jsx'
+
+const PrintPage = lazy(() => import('./features/print/PrintPage.jsx'))
 
 const vPAGES = {
   '/admin/overview': <OverviewPage />,
   '/admin/guests': <GuestsPage />,
   '/admin/sending': <SendingPage />,
+  '/admin/print': <Suspense fallback={<Spinner />}><PrintPage /></Suspense>,
   '/admin/content': <ContentPage />,
   '/admin/stories': <StoriesPage />,
   '/admin/gifts': <GiftsPage />,

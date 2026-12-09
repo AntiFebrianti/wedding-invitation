@@ -48,6 +48,7 @@ class ConfigIn(BaseModel):
     asmFamily: int | None = Field(default=None, ge=0, le=20)
     asmGroup: int | None = Field(default=None, ge=0, le=500)
     souvRsv: int | None = Field(default=None, ge=0, le=50)
+    posterPhoto: str | None = Field(default=None, max_length=600)
 
 
 class CoupleIn(BaseModel):

@@ -2,7 +2,7 @@
 // MYWUDINV002 - TAMU & KONTAK: daftar, cari & filter, tambah/ubah, ubah massal, impor, salin link, pratinjau
 // =========================
 import { useMemo, useState } from 'react'
-import { Copy, Crown, ExternalLink, Pencil, Plus, Search, Trash2, Upload, Users } from 'lucide-react'
+import { Copy, Crown, ExternalLink, Pencil, Plus, Printer, Search, Trash2, Upload, Users } from 'lucide-react'
 import { PageHead } from '../../shared/AppLayout.jsx'
 import { copyText } from '../../shared/copy.js'
 import { inviteLink, sideNick, vRSVP_TEXT, vWA_TEXT } from '../../shared/format.js'
@@ -22,7 +22,7 @@ export default function GuestsPage() {
   const { vData: vSet } = useLoad('/settings')
   const { vData: vContent } = useLoad('/content')
   const [sQuery, setQuery] = useState('')
-  const [vFilter, setFilter] = useState({ cat: '', side: '', wa: '', rsvp: '', vip: '', type: '' })
+  const [vFilter, setFilter] = useState({ cat: '', side: '', wa: '', rsvp: '', vip: '', type: '', print: '' })
   const [aSel, setSel] = useState([])
   const [vEdit, setEdit] = useState(null) // null = tutup, {} = baru, guest = ubah
   const [bImport, setImport] = useState(false)
@@ -43,7 +43,8 @@ export default function GuestsPage() {
         (!vFilter.wa || g.WaStatus === vFilter.wa) &&
         (!vFilter.rsvp || (g.GuestType !== 'GROUP' && (vFilter.rsvp === 'NONE' ? !g.RsvpStatus : g.RsvpStatus === vFilter.rsvp))) &&
         (!vFilter.vip || (vFilter.vip === 'Y') === g.Vip) &&
-        (!vFilter.type || g.GuestType === vFilter.type),
+        (!vFilter.type || g.GuestType === vFilter.type) &&
+        (!vFilter.print || (vFilter.print === 'NOWA' ? g.GuestType !== 'GROUP' && !g.WaNo : (vFilter.print === 'Y') === g.Print)),
     )
   }, [aGuests, sQuery, vFilter])
   const p = usePaged(aShown, 20)
@@ -91,7 +92,7 @@ export default function GuestsPage() {
       />
       {!sDomain && <p className="mb-4 rounded-2xl bg-amber-50 p-3 text-xs text-amber-800">Domain undangan belum diisi (menu Konten). Link tamu belum bisa dibagikan.</p>}
       <Card>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-8">
           <div className="relative sm:col-span-2">
             <Search size={16} className="absolute left-3 top-3.5 text-slate-400" />
             <input className={sInputCls + ' pl-9'} placeholder="Cari nama / nomor" value={sQuery} onChange={(e) => setQuery(e.target.value)} />
@@ -101,6 +102,7 @@ export default function GuestsPage() {
           <Select value={vFilter.wa} onChange={setF('wa')}><option value="">Semua status WA</option>{Object.entries(vWA_TEXT).map(([k, s]) => <option key={k} value={k}>{s}</option>)}</Select>
           <Select value={vFilter.rsvp} onChange={setF('rsvp')}><option value="">Semua RSVP</option><option value="HADIR">Hadir</option><option value="TIDAK_HADIR">Tidak hadir</option><option value="NONE">Belum konfirmasi</option></Select>
           <Select value={vFilter.type} onChange={setF('type')}><option value="">Semua tipe</option><option value="PERSON">Perorangan</option><option value="GROUP">Grup WhatsApp</option></Select>
+          <Select value={vFilter.print} onChange={setF('print')}><option value="">Semua (cetak)</option><option value="Y">Ikut dicetak</option><option value="N">Tidak dicetak</option><option value="NOWA">Tanpa WA</option></Select>
         </div>
 
         {aSel.length > 0 && (
@@ -127,6 +129,13 @@ export default function GuestsPage() {
               <option value="FAMILY">& Keluarga</option>
               <option value="NONE">Tanpa</option>
             </select>
+            <button onClick={() => bulk({ print: true }, 'Masuk daftar cetak')} className="rounded-xl bg-slate-800 px-3 py-2 text-xs">Ikut dicetak</button>
+            <button onClick={() => bulk({ print: false }, 'Keluar dari daftar cetak (tamu tanpa WA tetap dicetak)')} className="rounded-xl bg-slate-800 px-3 py-2 text-xs">Tidak dicetak</button>
+            <select className="rounded-xl bg-slate-800 px-3 py-2 text-xs" value="" onChange={(e) => e.target.value && bulk({ posterLang: e.target.value }, 'Bahasa poster diubah')} aria-label="Bahasa poster">
+              <option value="">Bahasa poster…</option>
+              <option value="EN">Inggris</option>
+              <option value="ID">Indonesia</option>
+            </select>
             <button onClick={() => bulk({ vip: true }, 'Ditandai VIP')} className="rounded-xl bg-slate-800 px-3 py-2 text-xs">Jadikan VIP</button>
             <button onClick={() => bulk({ vip: false }, 'Status VIP dihapus')} className="rounded-xl bg-slate-800 px-3 py-2 text-xs">Hapus VIP</button>
             <button onClick={remove} disabled={bBusy} className="ml-auto flex items-center gap-1 rounded-xl bg-red-600 px-3 py-2 text-xs"><Trash2 size={13} />Hapus</button>
@@ -147,12 +156,12 @@ export default function GuestsPage() {
                 <tr key={g.GuestId} className={aSel.includes(g.GuestId) ? 'bg-blue-50/50' : ''}>
                   <td className="p-2.5"><input type="checkbox" className="h-4 w-4 accent-blue-600" checked={aSel.includes(g.GuestId)} onChange={() => toggle(g.GuestId)} aria-label={`Pilih ${g.FullName}`} /></td>
                   <td className="p-2.5">
-                    <p className="flex items-center gap-1.5 font-medium text-slate-900">{g.FullName}{g.GuestType === 'GROUP' && <Badge c="blue"><Users size={10} />Grup</Badge>}{g.Vip && <Badge c="dark"><Crown size={10} />VIP</Badge>}</p>
-                    <p className="text-[11px] text-slate-400">{g.GuestType === 'GROUP' ? `${g.ContactName} · ±${g.EstPax || 'default'} org · kuota ${g.MaxResp} konfirmasi` : `${g.ContactName} · +${g.WaNo}`} · {g.Religion === 'MUSLIM' ? 'Muslim' : 'Non-Muslim'}</p>
+                    <p className="flex items-center gap-1.5 font-medium text-slate-900">{g.FullName}{g.GuestType === 'GROUP' && <Badge c="blue"><Users size={10} />Grup</Badge>}{g.Vip && <Badge c="dark"><Crown size={10} />VIP</Badge>}{g.Print && <Badge c="warn"><Printer size={10} />Cetak {g.PosterLang}</Badge>}</p>
+                    <p className="text-[11px] text-slate-400">{g.GuestType === 'GROUP' ? `${g.ContactName} · ±${g.EstPax || 'default'} org · kuota ${g.MaxResp} konfirmasi` : `${g.ContactName} · ${g.WaNo ? '+' + g.WaNo : 'tanpa WA'}`} · {g.Religion === 'MUSLIM' ? 'Muslim' : 'Non-Muslim'}</p>
                   </td>
                   <td className="p-2.5 text-xs">{vCatName[g.CategoryId] || '-'}</td>
                   <td className="p-2.5 text-xs">{sideNick(vCouples, g.Side)}</td>
-                  <td className="p-2.5"><Badge c={vWA_TONE[g.WaStatus]}>{vWA_TEXT[g.WaStatus]}</Badge>{g.InvOpenedAt && <p className="mt-1 text-[10px] text-slate-400">link dibuka</p>}</td>
+                  <td className="p-2.5">{g.GuestType !== 'GROUP' && !g.WaNo ? <span className="text-xs text-slate-400">Undangan cetak</span> : <Badge c={vWA_TONE[g.WaStatus]}>{vWA_TEXT[g.WaStatus]}</Badge>}{g.InvOpenedAt && <p className="mt-1 text-[10px] text-slate-400">link dibuka</p>}</td>
                   <td className="p-2.5 text-xs">
                     {g.GuestType === 'GROUP'
                       ? <button onClick={() => setGroupView(g)} className="text-left text-blue-600 hover:underline">{g.Group.RespCount} konfirmasi · {g.Group.RespAttend} hadir ({g.Group.RespPax} org)</button>

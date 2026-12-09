@@ -19,7 +19,7 @@ export function FocusButton({ onClick, bSet }) {
   )
 }
 
-export default function FocusPicker({ sUrl, onSave, onClose }) {
+export default function FocusPicker({ sUrl, onSave, onClose, aFrames = aFRAMES }) {
   const vInit = readFocus(sUrl)
   const [vF, setF] = useState({ nX: vInit.nX, nY: vInit.nY })
   const [bBusy, setBusy] = useState(false)
@@ -50,7 +50,7 @@ export default function FocusPicker({ sUrl, onSave, onClose }) {
             style={{ left: `${vF.nX}%`, top: `${vF.nY}%` }} />
         </div>
         <div className="flex flex-wrap items-end justify-center gap-3 sm:flex-col sm:items-center sm:justify-start">
-          {aFRAMES.map(([sLabel, sCls]) => (
+          {aFrames.map(([sLabel, sCls]) => (
             <figure key={sLabel} className="text-center">
               <img src={sImg} alt="" className={`${sCls} rounded-xl object-cover ring-1 ring-slate-200`} style={vPos} />
               <figcaption className="mt-1 text-[10px] text-slate-500">{sLabel}</figcaption>

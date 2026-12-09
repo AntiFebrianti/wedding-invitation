@@ -34,6 +34,7 @@ aCONFIG_FIELDS = [
     # Asumsi jumlah orang untuk tamu yang belum konfirmasi (rekap catering)
     ("asmSingle", "NASMSINGLE", "i"), ("asmPartner", "NASMPARTNER", "i"), ("asmFamily", "NASMFAMILY", "i"), ("asmGroup", "NASMGROUP", "i"),
     ("souvRsv", "NSOUVRSV", "i"),   # cadangan souvenir (%)
+    ("posterPhoto", "VPOSTERPHOTO", "s"),   # foto berdua untuk undangan cetak/poster (+ #fp titik fokus)
 ]
 aCOUPLE_FIELDS = [
     ("nickName", "VNICKNM", "s"), ("fullName", "VFULLNM", "s"), ("childOrder", "VCHILDORD", "s"),
@@ -54,7 +55,7 @@ def default_config() -> dict:
         "VHADITHARB": "", "VHADITHART": "", "VHADITHREF": "",
         "ACOVERURLS": [], "ABGURLS": [], "IMUSICID": None, "NMUSICVOL": 60,
         "VWATPL": dft.sDEFAULT_TEMPLATE, "VANIMMODE": "SOFT", "VGLASSMODE": "BLUR", "BARCHIVED": "N",
-        "NASMSINGLE": 1, "NASMPARTNER": 2, "NASMFAMILY": 4, "NASMGROUP": 50, "NSOUVRSV": 10,
+        "NASMSINGLE": 1, "NASMPARTNER": 2, "NASMFAMILY": 4, "NASMGROUP": 50, "NSOUVRSV": 10, "VPOSTERPHOTO": "",
     }
 
 
@@ -75,7 +76,7 @@ def _check_url(sValue: str, sLabel: str) -> None:
 
 def update_config(vDb, vUser: dict, vBody: dict) -> dict:
     vSet = from_req(vBody, aCONFIG_FIELDS)
-    for sKey, sLabel in (("VMAPSURL", "Link Google Maps"), ("VLIVEURL", "Link live streaming")):
+    for sKey, sLabel in (("VMAPSURL", "Link Google Maps"), ("VLIVEURL", "Link live streaming"), ("VPOSTERPHOTO", "Foto poster")):
         if sKey in vSet:
             _check_url(vSet[sKey], sLabel)
     for sKey in ("ACOVERURLS", "ABGURLS"):

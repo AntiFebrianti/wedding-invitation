@@ -68,7 +68,7 @@ def import_guests(vDb, vUser: dict, aRows: list[dict], bDryRun: bool) -> dict:
             "maxPax": vRow.get("maxPax") or None,
         }
         try:
-            vFields = clean_guest(vDb, vBody)
+            vFields = clean_guest(vDb, vBody, bNeedWa=True)
         except AppError as vError:
             aResult.append({**vOut, "Status": "INVALID", "Message": vError.sMessage})
             continue

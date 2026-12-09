@@ -1,6 +1,7 @@
 // =========================
 // FORM TAMBAH / UBAH TAMU (modal)
-// - Perorangan: nama, nomor WA, pendamping (jumlah yang hadir diisi sendiri oleh tamu)
+// - Perorangan: nama, nomor WA (kosong = undangan cetak), pendamping (jumlah yang hadir diisi sendiri oleh tamu)
+// - Ikut dicetak + bahasa poster: dipakai menu Undangan Cetak (tamu tanpa WA otomatis dicetak)
 // - Grup WhatsApp: nama grup, tanpa nomor WA; perkiraan yang hadir (catering & souvenir); kuota konfirmasi
 // =========================
 import { useState } from 'react'
@@ -21,8 +22,12 @@ export default function GuestForm({ vGuest, aCategories, vCouples, onSave, onClo
     companion: vGuest?.Companion || 'PARTNER',
     maxResp: vGuest?.MaxResp || 50,
     estPax: vGuest?.EstPax || '',
+    print: vGuest?.Print || false,
+    posterLang: vGuest?.PosterLang || 'EN',
   }))
   const bGroup = v.guestType === 'GROUP'
+  const bNoWa = !bGroup && !v.waNo.trim()   // tamu cetak: wajib ikut dicetak
+  const bPrint = bNoWa || v.print
   const [bRespTouched, setRespTouched] = useState(!!vGuest)
   const setEst = (e) => {
     const s = e.target.value
@@ -32,7 +37,7 @@ export default function GuestForm({ vGuest, aCategories, vCouples, onSave, onClo
   const set = (sKey) => (e) => setV({ ...v, [sKey]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const submit = (e) => {
     e.preventDefault()
-    onSave({ ...v, categoryId: Number(v.categoryId), maxResp: bGroup ? Number(v.maxResp) || 50 : null, estPax: bGroup ? Number(v.estPax) || null : null })
+    onSave({ ...v, print: bPrint, categoryId: Number(v.categoryId), maxResp: bGroup ? Number(v.maxResp) || 50 : null, estPax: bGroup ? Number(v.estPax) || null : null })
   }
 
   return (
@@ -50,8 +55,8 @@ export default function GuestForm({ vGuest, aCategories, vCouples, onSave, onClo
             <Input value={v.displayName} onChange={set('displayName')} maxLength={80} />
           </Field>
           {!bGroup && (
-            <Field sLabel="Nomor WhatsApp *" sHint="08…, 628…, atau +62…">
-              <Input value={v.waNo} onChange={set('waNo')} inputMode="tel" required />
+            <Field sLabel="Nomor WhatsApp" sHint="08…, 628…, atau +62…. Kosong = undangan cetak (tidak masuk antrean WA)">
+              <Input value={v.waNo} onChange={set('waNo')} inputMode="tel" placeholder="Kosongkan untuk tamu cetak" />
             </Field>
           )}
           <Field sLabel="Kategori">
@@ -96,6 +101,19 @@ export default function GuestForm({ vGuest, aCategories, vCouples, onSave, onClo
           <input type="checkbox" className="h-4 w-4 accent-blue-600" checked={v.vip} onChange={set('vip')} />
           {bGroup ? 'Grup VIP (badge & catatan area VIP di undangan)' : 'Tamu VIP (badge & catatan area VIP di undangan)'}
         </label>
+        <div className="rounded-2xl border border-slate-200 p-3 text-sm">
+          <label className={`flex items-center gap-2 ${bNoWa ? 'cursor-not-allowed text-slate-500' : 'cursor-pointer'}`}>
+            <input type="checkbox" className="h-4 w-4 accent-blue-600" checked={bPrint} disabled={bNoWa} onChange={set('print')} />
+            Ikut dicetak (masuk daftar Undangan Cetak)
+          </label>
+          {bNoWa && <p className="mt-1 text-xs text-slate-500">Tanpa nomor WA, tamu ini otomatis jadi tamu cetak.</p>}
+          {bPrint && (
+            <div className="mt-3 space-y-1.5">
+              <span className="text-xs text-slate-500">Bahasa poster (WA & undangan online tetap bahasa Indonesia)</span>
+              <Segmented aOptions={[['EN', 'Inggris (WANTED)'], ['ID', 'Indonesia (formal)']]} sValue={v.posterLang} onChange={(sL) => setV({ ...v, posterLang: sL })} />
+            </div>
+          )}
+        </div>
         <Btn v="dark" type="submit" className="w-full" disabled={bBusy}>
           <Save size={16} />
           Simpan

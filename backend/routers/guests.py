@@ -27,6 +27,8 @@ class GuestIn(BaseModel):
     maxPax: int | None = Field(default=None, ge=1, le=10)
     maxResp: int | None = Field(default=None, ge=1, le=300)
     estPax: int | None = Field(default=None, ge=1, le=500)
+    print: bool = False                                     # ikut dicetak (dipaksa ya bila tanpa nomor WA)
+    posterLang: str = Field(default="EN", max_length=2)     # EN = WANTED, ID = UNDANGAN
 
 
 class IdsIn(BaseModel):
@@ -39,6 +41,16 @@ class BulkIn(IdsIn):
     side: str | None = None
     religion: str | None = None
     companion: str | None = None
+    print: bool | None = None
+    posterLang: str | None = Field(default=None, max_length=2)
+
+
+class PrintedIn(IdsIn):
+    printed: bool = True
+
+
+class LangIn(BaseModel):
+    posterLang: str = Field(max_length=2)
 
 
 class ImportRowIn(BaseModel):
@@ -82,6 +94,17 @@ def delete_guests(vBody: IdsIn, vUser: dict = Depends(get_current_user)):
 def bulk_update(vBody: BulkIn, vUser: dict = Depends(get_current_user)):
     vSet = vBody.model_dump(exclude_unset=True, exclude={"ids"})
     return run(lambda: {"Updated": svc.bulk_update(get_db(), vUser, vBody.ids, vSet)}, "Tamu diperbarui")
+
+
+@router.post("/printed")
+def mark_printed(vBody: PrintedIn, vUser: dict = Depends(get_current_user)):
+    return run(lambda: {"Updated": svc.mark_printed(get_db(), vUser, vBody.ids, vBody.printed)},
+               "Ditandai sudah dicetak" if vBody.printed else "Tanda cetak dihapus")
+
+
+@router.put("/{iGuestId}/poster-lang")
+def set_poster_lang(iGuestId: int, vBody: LangIn, vUser: dict = Depends(get_current_user)):
+    return run(lambda: svc.set_poster_lang(get_db(), vUser, iGuestId, vBody.posterLang), "Bahasa poster disimpan")
 
 
 @router.post("/import")

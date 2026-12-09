@@ -18,12 +18,17 @@ def overview(vDb) -> dict:
         aPerson = [v for v in aList if v.get("VGUESTTYPE") != "GROUP"]
         aGroupStat = [vGroup[v["IGUESTID"]] for v in aList if v.get("VGUESTTYPE") == "GROUP"]
         nAttend = [v for v in aPerson if v.get("VRSVPSTAT") == "HADIR"]
+        aWa = [v for v in aList if v.get("VGUESTTYPE") == "GROUP" or v.get("VWANO")]   # tamu cetak (tanpa WA) tidak dikirim WA
+        aPrint = [v for v in aList if v.get("BPRINT") == "Y"]
         return {
             "Total": len(aList),
             "Vip": sum(1 for v in aList if v.get("BVIP") == "Y"),
-            "WaPending": sum(1 for v in aList if v.get("VWASTAT", "PENDING") == "PENDING"),
-            "WaOpened": sum(1 for v in aList if v.get("VWASTAT") == "OPENED"),
-            "WaSent": sum(1 for v in aList if v.get("VWASTAT") == "SENT"),
+            "WaTotal": len(aWa),
+            "WaPending": sum(1 for v in aWa if v.get("VWASTAT", "PENDING") == "PENDING"),
+            "WaOpened": sum(1 for v in aWa if v.get("VWASTAT") == "OPENED"),
+            "WaSent": sum(1 for v in aWa if v.get("VWASTAT") == "SENT"),
+            "PrintTotal": len(aPrint),
+            "Printed": sum(1 for v in aPrint if v.get("DPRINTED")),
             "InvOpened": sum(1 for v in aList if v.get("DINVOPEN")),
             "RsvpAttend": len(nAttend) + sum(g["RespAttend"] for g in aGroupStat),
             "RsvpDecline": sum(1 for v in aPerson if v.get("VRSVPSTAT") == "TIDAK_HADIR") + sum(g["RespDecline"] for g in aGroupStat),
