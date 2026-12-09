@@ -138,7 +138,7 @@ export default function InvitationPage() {
         <main className={`relative z-10 flex h-full items-center justify-center px-3 ${bPreview ? 'pt-12' : ''}`}>
           <div id="phone-frame" className={bFull
             ? 'fixed inset-0 z-[45] flex flex-col overflow-hidden bg-slate-950 pt-[env(safe-area-inset-top)]'
-            : 'relative flex h-[min(695px,86svh)] w-full max-w-[348px] flex-col overflow-hidden rounded-[42px] border-8 border-slate-800/90 bg-slate-900/40 shadow-[0_0_0_1.5px_rgba(148,163,184,.35),0_28px_70px_rgba(0,0,0,.72),0_0_55px_rgba(56,189,248,.2)] backdrop-blur-xl'}>
+            : 'frame-h relative flex w-full max-w-[348px] flex-col overflow-hidden rounded-[42px] border-8 border-slate-800/90 bg-slate-900/40 shadow-[0_0_0_1.5px_rgba(148,163,184,.35),0_28px_70px_rgba(0,0,0,.72),0_0_55px_rgba(56,189,248,.2)] backdrop-blur-xl'}>
             {!bFull && <div className="pointer-events-none absolute left-1/2 top-[9px] z-[60] flex h-[22px] w-[102px] -translate-x-1/2 items-center justify-end rounded-full border border-white/10 bg-[#060a12] pr-[9px]" aria-hidden="true"><span className="h-2 w-2 rounded-full border border-slate-700 bg-slate-800" /></div>}
             <FrameBg aBg={bgSlides(vCfg)} bOpen={bOpen} />
 
