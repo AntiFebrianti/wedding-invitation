@@ -3,6 +3,8 @@
 # - Kisah: timeline tahun + judul + cerita
 # - Galeri: maks. 15 foto (URL Cloudinary), urutan bisa diatur
 # =========================
+import re
+
 from core.audit import write_audit
 from core.database import col
 from core.errors import bad, not_found
@@ -64,9 +66,24 @@ def add_photos(vDb, vUser: dict, aItems: list[dict]) -> dict:
     return all_out(vDb)
 
 
-def update_photo(vDb, vUser: dict, iPhotoId: int, sCaption: str) -> dict:
-    if not vDb[col("MSTPHOTOS")].update_one({"IPHOTOID": iPhotoId}, {"$set": {"VCAPTION": (sCaption or "").strip()[:80]}}).matched_count:
+def _base(sUrl: str) -> str:
+    return (sUrl or "").split("#", 1)[0]
+
+
+def update_photo(vDb, vUser: dict, iPhotoId: int, sCaption: str | None, sUrl: str | None = None) -> dict:
+    """Ubah keterangan dan/atau titik fokus (#fp=x,y di akhir URL). File foto tidak boleh diganti lewat sini."""
+    vDoc = vDb[col("MSTPHOTOS")].find_one({"IPHOTOID": iPhotoId})
+    if not vDoc:
         raise not_found("Foto")
+    vSet = {}
+    if sCaption is not None:
+        vSet["VCAPTION"] = sCaption.strip()[:80]
+    if sUrl is not None:
+        if _base(sUrl) != _base(vDoc.get("VPHOTOURL", "")) or not re.fullmatch(r"(#fp=\d{1,3},\d{1,3})?", sUrl[len(_base(sUrl)):]):
+            raise bad("Titik fokus tidak valid")
+        vSet["VPHOTOURL"] = sUrl
+    if vSet:
+        vDb[col("MSTPHOTOS")].update_one({"IPHOTOID": iPhotoId}, {"$set": vSet})
     return all_out(vDb)
 
 

@@ -138,9 +138,13 @@ def update_couple(vDb, vUser: dict, sSide: str, vBody: dict) -> dict:
 # =========================
 # MUSIK LATAR
 # =========================
+# NSTARTSEC / NENDSEC = bagian lagu yang diputar (detik). Kosong = dari awal / sampai habis.
+nMAX_TRACK_SEC = 1800
+
+
 def _music_res(vDoc: dict) -> dict:
     return {"MusicId": vDoc["IMUSICID"], "Title": vDoc.get("VTITLE", ""), "AudioUrl": vDoc.get("VAUDIOURL", ""),
-            "SortNo": vDoc.get("ISORTNO", 0)}
+            "SortNo": vDoc.get("ISORTNO", 0), "StartSec": vDoc.get("NSTARTSEC") or 0, "EndSec": vDoc.get("NENDSEC")}
 
 
 def music_out(vDb) -> list[dict]:
@@ -155,14 +159,35 @@ def save_music(vDb, vUser: dict, iMusicId: int | None, vBody: dict) -> list[dict
     if sUrl and not sUrl.startswith("https://"):
         raise bad("Link audio harus https://")
     if iMusicId:
-        vRes = vDb[col("MSTMUSICS")].update_one({"IMUSICID": iMusicId, "BACTIVE": "Y"}, {"$set": {"VTITLE": sTitle, "VAUDIOURL": sUrl}})
-        if not vRes.matched_count:
+        vOld = vDb[col("MSTMUSICS")].find_one({"IMUSICID": iMusicId, "BACTIVE": "Y"})
+        if not vOld:
             raise not_found("Musik")
+        vOps = {"$set": {"VTITLE": sTitle, "VAUDIOURL": sUrl}}
+        if sUrl != vOld.get("VAUDIOURL", ""):
+            vOps["$unset"] = {"NSTARTSEC": "", "NENDSEC": ""}   # file baru -> potongan lama tidak berlaku
+        vDb[col("MSTMUSICS")].update_one({"IMUSICID": iMusicId}, vOps)
     else:
         iMusicId = next_seq(vDb, "SE_MSTMUSICS")
         nSort = vDb[col("MSTMUSICS")].count_documents({}) + 1
         vDb[col("MSTMUSICS")].insert_one({"IMUSICID": iMusicId, "VTITLE": sTitle, "VAUDIOURL": sUrl, "ISORTNO": nSort, "BACTIVE": "Y"})
     write_audit(vDb, vUser["IUSERID"], "SAVE", "MSTMUSICS", iMusicId, {"title": sTitle})
+    return music_out(vDb)
+
+
+def set_music_range(vDb, vUser: dict, iMusicId: int, nStart: float | None, nEnd: float | None) -> list[dict]:
+    """Atur bagian lagu yang diputar di undangan. File asli tidak dipotong."""
+    nStart = round(float(nStart or 0), 1)
+    nEnd = round(float(nEnd), 1) if nEnd not in (None, "") else None
+    if not 0 <= nStart < nMAX_TRACK_SEC or (nEnd is not None and not nStart + 5 <= nEnd <= nMAX_TRACK_SEC):
+        raise bad("Bagian lagu tidak valid (minimal 5 detik)")
+    vOps = {"$set": {"NSTARTSEC": nStart}}
+    if nEnd is None:
+        vOps["$unset"] = {"NENDSEC": ""}
+    else:
+        vOps["$set"]["NENDSEC"] = nEnd
+    if not vDb[col("MSTMUSICS")].update_one({"IMUSICID": iMusicId, "BACTIVE": "Y"}, vOps).matched_count:
+        raise not_found("Musik")
+    write_audit(vDb, vUser["IUSERID"], "SAVE", "MSTMUSICS", iMusicId, {"start": nStart, "end": nEnd})
     return music_out(vDb)
 
 

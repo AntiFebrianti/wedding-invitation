@@ -95,7 +95,8 @@ def get_invitation(vDb, sToken: str, bPreview: bool, sRespKey: str = "") -> dict
     if vCfg.get("IMUSICID"):
         vDoc = vDb[col("MSTMUSICS")].find_one({"IMUSICID": vCfg["IMUSICID"], "BACTIVE": "Y"})
         if vDoc and vDoc.get("VAUDIOURL"):
-            vMusic = {"Title": vDoc.get("VTITLE", ""), "Url": vDoc["VAUDIOURL"]}
+            vMusic = {"Title": vDoc.get("VTITLE", ""), "Url": vDoc["VAUDIOURL"],
+                      "StartSec": vDoc.get("NSTARTSEC") or 0, "EndSec": vDoc.get("NENDSEC")}
 
     return {
         "Guest": _guest_public(vDb, vGuest, sRespKey),

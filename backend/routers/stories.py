@@ -27,8 +27,9 @@ class PhotosIn(BaseModel):
     items: list[PhotoItemIn] = Field(max_length=15)
 
 
-class CaptionIn(BaseModel):
-    caption: str = Field(default="", max_length=80)
+class PhotoUpdIn(BaseModel):
+    caption: str | None = Field(default=None, max_length=80)   # kosong/None = tidak diubah
+    url: str | None = Field(default=None, max_length=600)      # URL sama + #fp=x,y (titik fokus)
 
 
 class OrderIn(BaseModel):
@@ -61,8 +62,8 @@ def add_photos(vBody: PhotosIn, vUser: dict = Depends(get_current_user)):
 
 
 @router.put("/photos/{iPhotoId}")
-def update_photo(iPhotoId: int, vBody: CaptionIn, vUser: dict = Depends(get_current_user)):
-    return run(lambda: svc.update_photo(get_db(), vUser, iPhotoId, vBody.caption), "Keterangan disimpan")
+def update_photo(iPhotoId: int, vBody: PhotoUpdIn, vUser: dict = Depends(get_current_user)):
+    return run(lambda: svc.update_photo(get_db(), vUser, iPhotoId, vBody.caption, vBody.url), "Foto disimpan")
 
 
 @router.delete("/photos/{iPhotoId}")

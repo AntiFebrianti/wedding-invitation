@@ -65,6 +65,11 @@ class MusicIn(BaseModel):
     audioUrl: str = Field(default="", max_length=500)
 
 
+class MusicRangeIn(BaseModel):
+    startSec: float = Field(default=0, ge=0, le=1800)
+    endSec: float | None = Field(default=None, ge=0, le=1800)   # None = sampai habis
+
+
 class SignIn(BaseModel):
     kind: str = Field(max_length=10)
 
@@ -95,6 +100,11 @@ def add_music(vBody: MusicIn, vUser: dict = Depends(get_current_user)):
 @router.put("/music/{iMusicId}")
 def update_music(iMusicId: int, vBody: MusicIn, vUser: dict = Depends(get_current_user)):
     return run(lambda: svc.save_music(get_db(), vUser, iMusicId, vBody.model_dump()), "Musik disimpan")
+
+
+@router.put("/music/{iMusicId}/range")
+def music_range(iMusicId: int, vBody: MusicRangeIn, vUser: dict = Depends(get_current_user)):
+    return run(lambda: svc.set_music_range(get_db(), vUser, iMusicId, vBody.startSec, vBody.endSec), "Bagian lagu disimpan")
 
 
 @router.delete("/music/{iMusicId}")

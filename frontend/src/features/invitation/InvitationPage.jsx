@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, Gift, Home, Image as ImageIcon, Maximize2, MessageCircle, Minimize2, Music, Users, VolumeX } from 'lucide-react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { apiFetch } from '../../shared/api.service.js'
+import { applyRange, focusStyle } from '../../shared/media.js'
 import Cover from './Cover.jsx'
 import { bgSlides, coverSlides } from './defaults.js'
 import InvitationBottom from './InvitationBottom.jsx'
@@ -31,7 +32,7 @@ function FrameBg({ aBg, bOpen }) {
   }, [bOpen])
   return (
     <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-      {aBg.map((sSrc, i) => <img key={sSrc + i} src={sSrc} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === nIdx % aBg.length ? 'opacity-100' : 'opacity-0'}`} />)}
+      {aBg.map((sSrc, i) => <img key={sSrc + i} src={sSrc} alt="" style={focusStyle(sSrc)} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === nIdx % aBg.length ? 'opacity-100' : 'opacity-0'}`} />)}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900/55 to-slate-900/70" />
     </div>
   )
@@ -107,8 +108,10 @@ export default function InvitationPage() {
   }
   const onOpen = () => {
     if (vInv.Music?.Url) {
-      vAudio.current = vAudio.current || new Audio(vInv.Music.Url)
-      vAudio.current.loop = true
+      if (!vAudio.current) {
+        vAudio.current = new Audio(vInv.Music.Url)
+        applyRange(vAudio.current, vInv.Music.StartSec, vInv.Music.EndSec)   // bagian lagu pilihan admin
+      }
       vAudio.current.volume = Math.min(1, Math.max(0.05, (vCfg.MusicVol ?? 60) / 100))
       vAudio.current.play().then(() => setPlay(true)).catch(() => setPlay(false))
     }
@@ -125,7 +128,7 @@ export default function InvitationPage() {
     <InvContext.Provider value={vCtx}>
       <div className={`fixed inset-0 overflow-hidden bg-[#050a14] font-jakarta ${vCfg.GlassMode === 'FLAT' ? 'flat' : ''}`}>
         <div className="desk-grid absolute inset-0" aria-hidden="true">
-          <img src={aCover[0]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={aCover[0]} alt="" style={focusStyle(aCover[0])} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 20% 25%,rgba(29,78,216,.32),transparent 50%),radial-gradient(circle at 80% 75%,rgba(14,165,233,.24),transparent 50%),linear-gradient(135deg,rgba(4,8,17,.72) 0%,rgba(11,19,36,.65) 50%,rgba(23,37,84,.76) 100%)' }} />
         </div>
 

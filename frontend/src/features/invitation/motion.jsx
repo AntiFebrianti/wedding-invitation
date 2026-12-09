@@ -4,6 +4,7 @@
 // =========================
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { focusStyle } from '../../shared/media.js'
 
 const bReduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -69,7 +70,8 @@ export function BlurImg({ src, alt = '', className = '' }) {
     return undefined
   }, [bLoaded, bSeen])
   const vFx = bAnim ? { transition: 'filter .9s ease, transform 1.1s ease', filter: bSharp ? 'none' : 'blur(16px)', transform: bSharp ? 'scale(1)' : 'scale(1.08)' } : {}
-  return <img ref={vRef} src={src} alt={alt} loading="lazy" decoding="async" className={className} onLoad={() => setLoaded(true)} style={vFx} />
+  // Titik fokus foto (#fp=x,y) menentukan bagian yang terlihat saat dipotong bingkai
+  return <img ref={vRef} src={src} alt={alt} loading="lazy" decoding="async" className={className} onLoad={() => setLoaded(true)} style={{ ...focusStyle(src), ...vFx }} />
 }
 
 // Foto bertumpuk yang berganti (crossfade) dengan zoom pelan pada foto aktif
@@ -82,7 +84,7 @@ export function Slideshow({ aSrc, nMs = 5000, className = 'absolute inset-0 h-fu
     return () => clearInterval(t)
   }, [aSrc.length, nMs])
   return aSrc.map((sSrc, i) => (
-    <img key={sSrc + i} src={sSrc} alt="" aria-hidden="true" decoding="async" loading={i === 0 ? 'eager' : 'lazy'}
+    <img key={sSrc + i} src={sSrc} alt="" aria-hidden="true" decoding="async" loading={i === 0 ? 'eager' : 'lazy'} style={focusStyle(sSrc)}
       className={`${className} transition-opacity duration-[1500ms] ${i === nIdx ? 'opacity-100' : 'opacity-0'} ${i === nIdx && bAnim ? 'kb' : ''}`} />
   ))
 }
