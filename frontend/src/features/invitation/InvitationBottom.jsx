@@ -3,9 +3,10 @@
 // Urutan sesuai keputusan: hadits setelah RSVP, sebelum gift.
 // =========================
 import { useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Heart } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cdn } from '../../shared/media.js'
 import { PagerBar, usePaged } from '../../shared/Paged.jsx'
+import { MonogramMark } from '../../shared/ui.jsx'
 import { Eye, H2 } from './InvitationTop.jsx'
 import { BlurImg, InFrame, Reveal, useInv } from './motion.jsx'
 import { Gifts, Head, Rsvp } from './RsvpGift.jsx'
@@ -96,12 +97,18 @@ export default function InvitationBottom() {
       <Rsvp />
       <Hadith />
       <Gifts />
+      {/* PENUTUP: kalimat -> terima kasih -> salam (Muslim) -> tanda tangan nama -> cap logo + hashtag */}
       <footer data-bg="0" className="bg-slate-950/75 px-5 py-10 text-center backdrop-blur-md"><Reveal>
-        <Eye>Thank You</Eye>
-        <h3 className="mb-1.5 font-display text-[32px] font-bold">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h3>
         <p className="mx-auto max-w-xs text-[13px] leading-relaxed text-slate-300">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
-        <p className="mt-3 text-xs text-slate-400">{g.Religion === 'MUSLIM' ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh." : 'Terima kasih atas doa dan perhatiannya.'}</p>
-        {vCfg.Hashtag && <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-400"><Heart size={11} className="text-sky-400" />{vCfg.Hashtag}</p>}
+        <p className="mx-auto mt-3 max-w-xs text-[13px] leading-relaxed text-slate-300">Atas kehadiran dan doa restunya,<br />kami ucapkan terima kasih.</p>
+        {g.Religion === 'MUSLIM' && <p className="mt-3 text-xs text-slate-400">Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh.</p>}
+        <p className="mt-6 font-display text-[15px] font-semibold italic text-slate-400">Kami yang berbahagia,</p>
+        <h3 className="mt-1 font-display text-[32px] font-bold leading-tight">{c.BRIDE.NickName} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {c.GROOM.NickName}</h3>
+        <div className="mx-auto mt-7 h-px w-28 bg-white/15" />
+        <div className="mt-4 flex items-center justify-center gap-2">
+          <MonogramMark nHeight={26} />
+          {vCfg.Hashtag && <span className="text-xs tracking-wide text-slate-400">{vCfg.Hashtag}</span>}
+        </div>
       </Reveal></footer>
     </>
   )
