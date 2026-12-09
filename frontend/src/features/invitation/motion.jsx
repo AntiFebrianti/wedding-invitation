@@ -75,16 +75,25 @@ export function BlurImg({ src, alt = '', className = '' }) {
 }
 
 // Foto bertumpuk yang berganti (crossfade) dengan zoom pelan pada foto aktif
+// Foto dimuat bertahap: hanya yang sedang tampil + berikutnya (hemat kuota data tamu & bandwidth Cloudinary)
+export function useProgressive(nIdx, nCount) {
+  const [nUpTo, setUpTo] = useState(1)
+  const nNeed = Math.min(nCount - 1, nIdx + 1)
+  if (nNeed > nUpTo) setUpTo(nNeed)
+  return Math.max(nUpTo, nNeed)
+}
+
 export function Slideshow({ aSrc, nMs = 5000, className = 'absolute inset-0 h-full w-full object-cover' }) {
   const bAnim = useAnim()
   const [nIdx, setIdx] = useState(0)
+  const nUpTo = useProgressive(nIdx, aSrc.length)
   useEffect(() => {
     if (aSrc.length < 2) return undefined
     const t = setInterval(() => setIdx((i) => (i + 1) % aSrc.length), nMs)
     return () => clearInterval(t)
   }, [aSrc.length, nMs])
-  return aSrc.map((sSrc, i) => (
-    <img key={sSrc + i} src={sSrc} alt="" aria-hidden="true" decoding="async" loading={i === 0 ? 'eager' : 'lazy'} style={focusStyle(sSrc)}
+  return aSrc.slice(0, nUpTo + 1).map((sSrc, i) => (
+    <img key={sSrc + i} src={sSrc} alt="" aria-hidden="true" decoding="async" style={focusStyle(sSrc)}
       className={`${className} transition-opacity duration-[1500ms] ${i === nIdx ? 'opacity-100' : 'opacity-0'} ${i === nIdx && bAnim ? 'kb' : ''}`} />
   ))
 }

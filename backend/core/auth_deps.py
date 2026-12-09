@@ -36,4 +36,5 @@ def get_current_user(vRequest: Request) -> dict:
         vDb[col("MSTUSERS")].update_one({"IUSERID": vUser["IUSERID"]}, {"$set": {"DLASTACTV": now_utc()}})
 
     vRequest.state.sJti = sJti
+    vUser["_sJti"] = sJti   # dipakai saat ganti password (sesi lain dicabut)
     return vUser

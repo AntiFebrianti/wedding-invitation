@@ -12,7 +12,7 @@ import Cover from './Cover.jsx'
 import { bgSlides, coverSlides } from './defaults.js'
 import InvitationBottom from './InvitationBottom.jsx'
 import InvitationTop from './InvitationTop.jsx'
-import { animAllowed, InvContext } from './motion.jsx'
+import { animAllowed, InvContext, useProgressive } from './motion.jsx'
 import { readRespKey } from './RsvpGroup.jsx'
 
 export const scrollToSec = (sId) => document.getElementById(sId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -20,6 +20,7 @@ export const scrollToSec = (sId) => document.getElementById(sId)?.scrollIntoView
 // Latar foto di dalam bingkai: diam saat isi di-scroll, berganti halus mengikuti section (atribut data-bg)
 function FrameBg({ aBg, bOpen }) {
   const [nIdx, setIdx] = useState(0)
+  const nUpTo = useProgressive(nIdx % aBg.length, aBg.length)
   useEffect(() => {
     if (!bOpen || !('IntersectionObserver' in window)) return undefined
     const vRoot = document.getElementById('phone-screen')
@@ -32,7 +33,7 @@ function FrameBg({ aBg, bOpen }) {
   }, [bOpen])
   return (
     <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-      {aBg.map((sSrc, i) => <img key={sSrc + i} src={sSrc} alt="" style={focusStyle(sSrc)} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === nIdx % aBg.length ? 'opacity-100' : 'opacity-0'}`} />)}
+      {aBg.slice(0, nUpTo + 1).map((sSrc, i) => <img key={sSrc + i} src={sSrc} alt="" decoding="async" style={focusStyle(sSrc)} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === nIdx % aBg.length ? 'opacity-100' : 'opacity-0'}`} />)}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900/55 to-slate-900/70" />
     </div>
   )
@@ -136,7 +137,7 @@ export default function InvitationPage() {
 
         <main className={`relative z-10 flex h-full items-center justify-center px-3 ${bPreview ? 'pt-12' : ''}`}>
           <div id="phone-frame" className={bFull
-            ? 'fixed inset-0 z-[45] flex flex-col overflow-hidden bg-slate-950'
+            ? 'fixed inset-0 z-[45] flex flex-col overflow-hidden bg-slate-950 pt-[env(safe-area-inset-top)]'
             : 'relative flex h-[min(695px,86svh)] w-full max-w-[348px] flex-col overflow-hidden rounded-[42px] border-8 border-slate-800/90 bg-slate-900/40 shadow-[0_0_0_1.5px_rgba(148,163,184,.35),0_28px_70px_rgba(0,0,0,.72),0_0_55px_rgba(56,189,248,.2)] backdrop-blur-xl'}>
             {!bFull && <div className="pointer-events-none absolute left-1/2 top-[9px] z-[60] flex h-[22px] w-[102px] -translate-x-1/2 items-center justify-end rounded-full border border-white/10 bg-[#060a12] pr-[9px]" aria-hidden="true"><span className="h-2 w-2 rounded-full border border-slate-700 bg-slate-800" /></div>}
             <FrameBg aBg={bgSlides(vCfg)} bOpen={bOpen} />
@@ -147,7 +148,8 @@ export default function InvitationPage() {
                 <>
                   <InvitationTop />
                   <InvitationBottom />
-                  <nav className="sticky bottom-0 z-30 grid grid-cols-6 border-t border-white/15 bg-slate-950/75 px-1 py-1.5 text-center backdrop-blur-xl" aria-label="Navigasi undangan">
+                  {/* Layar penuh di iPhone: beri ruang untuk garis home (safe area); di HP lain nilainya 0 */}
+                  <nav className={`sticky bottom-0 z-30 grid grid-cols-6 border-t border-white/15 bg-slate-950/75 px-1 pt-1.5 text-center backdrop-blur-xl ${bFull ? 'pb-[calc(.375rem+env(safe-area-inset-bottom))]' : 'pb-1.5'}`} aria-label="Navigasi undangan">
                     {aDOCK.map(([sId, sLbl, Icon]) => <button key={sId} onClick={() => scrollToSec(sId)} className="flex flex-col items-center gap-0.5 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-sky-300"><Icon size={16} />{sLbl}</button>)}
                   </nav>
                 </>

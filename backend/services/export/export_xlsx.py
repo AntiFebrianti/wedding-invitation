@@ -29,7 +29,8 @@ vRSVP_TEXT = {"HADIR": "Hadir", "TIDAK_HADIR": "Tidak hadir", None: "Belum konfi
 
 def _book() -> tuple[io.BytesIO, xlsxwriter.Workbook, dict]:
     vBuf = io.BytesIO()
-    vBook = xlsxwriter.Workbook(vBuf, {"in_memory": True})
+    # strings_to_formulas=False: teks dari tamu (mis. ucapan "=HYPERLINK(...)") tidak boleh menjadi rumus Excel
+    vBook = xlsxwriter.Workbook(vBuf, {"in_memory": True, "strings_to_formulas": False, "strings_to_urls": False})
     vFmt = {
         "head": vBook.add_format({"bold": True, "bg_color": "#0F172A", "font_color": "#FFFFFF", "border": 1}),
         "note": vBook.add_format({"italic": True, "font_color": "#64748B", "text_wrap": True}),

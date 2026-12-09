@@ -61,14 +61,14 @@ export function Card({ sTitle, sSub, vIcon: Icon, vRight, className = '', childr
   return (
     <div className={`rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 ${className}`}>
       {(sTitle || vRight) && (
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
             {Icon && (
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
                 <Icon size={18} />
               </span>
             )}
-            <div>
+            <div className="min-w-0">
               <h3 className="text-base font-semibold text-slate-900">{sTitle}</h3>
               {sSub && <p className="mt-0.5 text-xs text-slate-500">{sSub}</p>}
             </div>

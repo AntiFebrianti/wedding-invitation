@@ -67,8 +67,20 @@ def config_out(vDb) -> dict:
     return to_res(load_config(vDb), aCONFIG_FIELDS)
 
 
+def _check_url(sValue: str, sLabel: str) -> None:
+    """Link yang tampil/diklik di undangan wajib http(s): mencegah javascript:/data: dan link setengah jadi."""
+    if sValue and not sValue.lower().startswith(("https://", "http://")):
+        raise bad(f"{sLabel} harus diawali https://")
+
+
 def update_config(vDb, vUser: dict, vBody: dict) -> dict:
     vSet = from_req(vBody, aCONFIG_FIELDS)
+    for sKey, sLabel in (("VMAPSURL", "Link Google Maps"), ("VLIVEURL", "Link live streaming")):
+        if sKey in vSet:
+            _check_url(vSet[sKey], sLabel)
+    for sKey in ("ACOVERURLS", "ABGURLS"):
+        for sUrl in vSet.get(sKey) or []:
+            _check_url(sUrl, "Link foto")
     if "ACOVERURLS" in vSet and len(vSet["ACOVERURLS"]) > nMAX_COVER:
         raise bad(f"Foto sampul maksimal {nMAX_COVER}")
     if "ABGURLS" in vSet and len(vSet["ABGURLS"]) > nMAX_BG:
@@ -124,6 +136,8 @@ def update_couple(vDb, vUser: dict, sSide: str, vBody: dict) -> dict:
     vSet = from_req(vBody, aCOUPLE_FIELDS)
     if "VNICKNM" in vSet and not vSet["VNICKNM"]:
         raise bad("Nama panggilan wajib diisi")
+    if "VPHOTOURL" in vSet:
+        _check_url(vSet["VPHOTOURL"], "Link foto")
     vCur = vDb[col("MSTCOUPLES")].find_one({"VSIDE": sSide})
     if vCur:
         vDb[col("MSTCOUPLES")].update_one({"VSIDE": sSide}, {"$set": vSet})

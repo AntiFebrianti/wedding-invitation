@@ -4,7 +4,7 @@
 // =========================
 import { useEffect, useState } from 'react'
 import { CalendarPlus, Clock, Crown, MapPin, Navigation, Video } from 'lucide-react'
-import { calUrl, dateText, eventTarget, hm, igUrl, mapsUrl } from '../../shared/format.js'
+import { calUrl, dateText, eventTarget, hm, igUrl, mapsUrl, safeHref } from '../../shared/format.js'
 import { cdn } from '../../shared/media.js'
 import { IgLogo, MonogramMark } from '../../shared/ui.jsx'
 import { coverSlides, vDEF_PORTRAIT } from './defaults.js'
@@ -154,7 +154,7 @@ export default function InvitationTop() {
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sky-400"><Video size={12} />Live Streaming</span>
             <p className="mt-0.5 text-xs text-slate-200">{vCfg.LiveUrl ? 'Saksikan prosesi akad nikah secara daring.' : 'Tautan siaran dibagikan menjelang acara.'}</p>
           </div>
-          {vCfg.LiveUrl && <a href={vCfg.LiveUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-blue-600/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Tonton</a>}
+          {safeHref(vCfg.LiveUrl) && <a href={safeHref(vCfg.LiveUrl)} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-blue-600/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Tonton</a>}
         </div></Reveal>
       </section>
     </>

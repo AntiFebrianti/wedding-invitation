@@ -139,7 +139,7 @@ export default function SendingPage() {
       </Card>
 
       {vCur ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
           <Card sTitle={vCur.WaStatus === 'OPENED' ? 'Sudah terkirim?' : 'Tamu berikutnya'} sSub={vCur.WaStatus === 'OPENED' ? 'WhatsApp sudah dibuka untuk tamu ini. Konfirmasi agar tidak ada yang terlewat.' : `${nLeft} tamu lagi di antrean ini`} vIcon={vCur.WaStatus === 'OPENED' ? AlertTriangle : MessageCircle}>
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">{vCur.FullName}{vCur.GuestType === 'GROUP' && <Badge c="blue"><Users size={11} />Grup</Badge>}{vCur.Vip && <Badge c="dark"><Crown size={11} />VIP</Badge>}<Badge>{vCur.Religion === 'MUSLIM' ? 'Muslim' : 'Non-Muslim'}</Badge></p>

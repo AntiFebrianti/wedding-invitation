@@ -11,7 +11,7 @@ const aVARS = ['salam_pembuka', 'nama_tamu', 'nama_mempelai', 'tanggal', 'link_u
 export function Bubble({ sText }) {
   return (
     <div className="rounded-2xl bg-[#e5ddd5] p-3">
-      <div className="ml-auto max-w-[95%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-[#dcf8c6] p-3 text-[12.5px] leading-relaxed text-slate-800 shadow-sm">{sText}</div>
+      <div className="ml-auto max-w-[95%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-tr-sm bg-[#dcf8c6] p-3 text-[12.5px] leading-relaxed text-slate-800 shadow-sm">{sText}</div>
     </div>
   )
 }
@@ -45,7 +45,7 @@ export default function TemplateEditor({ vContent, onSave, bBusy }) {
           <button key={k} type="button" onClick={() => insert(k)} className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-[11px] text-blue-700 hover:bg-blue-100">{`{${k}}`}</button>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <textarea ref={vRef} className={sInputCls + ' min-h-[340px] font-mono text-xs leading-relaxed'} value={sTpl} onChange={(e) => setTpl(e.target.value)} maxLength={3000} />
         <div>
           <p className="mb-1.5 text-xs font-medium text-slate-600">Contoh tamu Muslim</p>

@@ -33,7 +33,10 @@ export function calUrl(vCfg, sTitle) {
   return 'https://calendar.google.com/calendar/render?' + vQ
 }
 
-export const mapsUrl = (vCfg) => vCfg.MapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${vCfg.VenueName || ''} ${vCfg.VenueAddr || ''}`)
+// Hanya link http(s) yang boleh dipakai sebagai tautan (data lama/typo tidak boleh jadi javascript:)
+export const safeHref = (sUrl) => (/^https?:\/\//i.test(sUrl || '') ? sUrl : '')
+
+export const mapsUrl = (vCfg) => safeHref(vCfg.MapsUrl) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${vCfg.VenueName || ''} ${vCfg.VenueAddr || ''}`)
 
 export function wibHour() {
   return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))

@@ -95,6 +95,8 @@ def delete_photo(vDb, vUser: dict, iPhotoId: int) -> dict:
 
 
 def reorder(vDb, vUser: dict, sWhat: str, aIds: list[int]) -> dict:
+    if sWhat not in ("photos", "stories"):
+        raise bad("Jenis urutan harus photos atau stories")
     sCol, sKey = ("MSTPHOTOS", "IPHOTOID") if sWhat == "photos" else ("MSTSTORIES", "ISTORYID")
     for nIdx, iId in enumerate(aIds, start=1):
         vDb[col(sCol)].update_one({sKey: int(iId)}, {"$set": {"ISORTNO": nIdx}})

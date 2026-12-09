@@ -119,8 +119,10 @@ def change_password(vDb, vUser: dict, sOld: str, sNew: str) -> None:
         raise bad(aErr[0])
     if sOld == sNew:
         raise bad("Password baru harus berbeda")
+    # Sesi di perangkat lain dicabut: kalau password bocor, perangkat penyusup ikut keluar
+    aKeep = [vUser["_sJti"]] if vUser.get("_sJti") else []
     vDb[col("MSTUSERS")].update_one({"IUSERID": vUser["IUSERID"]},
-                                    {"$set": {"VPASSHASH": hash_secret(sNew), "DPWCHANGED": now_utc()}})
+                                    {"$set": {"VPASSHASH": hash_secret(sNew), "DPWCHANGED": now_utc(), "AACTIVEJTI": aKeep}})
     write_audit(vDb, vUser["IUSERID"], "CHANGE_PASSWORD", "MSTUSERS", vUser["IUSERID"])
 
 
