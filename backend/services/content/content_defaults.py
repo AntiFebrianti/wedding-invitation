@@ -87,7 +87,8 @@ Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untu
 Detail acara, lokasi, dan konfirmasi kehadiran dapat dilihat melalui tautan berikut:
 {link_undangan}
 
-Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir 🙏
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.
+Atas perhatian dan doa restunya, kami ucapkan terima kasih 🙏
 
 {salam_penutup}
 
