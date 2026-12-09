@@ -16,25 +16,67 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&text=%26&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body style="background:#050a14">
+  <body>
     <div id="root"></div>
-    <!-- Pengaman layar putih: kalau aplikasi gagal dimuat (error / file tidak ditemukan / browser terlalu lama),
-         tampilkan pesan + detail error agar mudah dilaporkan, bukan layar putih kosong. -->
+    <!-- Pengaman layar putih:
+         1) aplikasi tidak jalan (#root kosong), atau
+         2) aplikasi jalan tapi tampilan tidak terlihat (CSS ditolak browser -> putih di atas putih).
+         Bila terjadi: tampilkan pesan dengan gaya sendiri (tidak bergantung CSS aplikasi),
+         dan di Android coba buka link yang sama di Google Chrome (otomatis sekali + tombol). -->
     <script>
       (function () {
         var aErr = []
-        function show() {
-          var r = document.getElementById('root')
-          if (!r || r.childElementCount) return
-          r.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#e2e8f0;text-align:center"><div style="max-width:340px">' +
-            '<p style="font-size:16px;font-weight:600;margin:0 0 8px">Undangan belum bisa dimuat</p>' +
-            '<p style="font-size:13px;color:#94a3b8;margin:0 0 16px">Coba muat ulang halaman. Bila tetap muncul, kirim tangkapan layar ini ke pengirim undangan.</p>' +
-            '<button onclick="location.reload()" style="border:0;border-radius:999px;padding:10px 20px;font-weight:600">Muat ulang</button>' +
-            '<p style="font-size:11px;color:#64748b;margin-top:16px;word-break:break-word">' + (aErr.join(' | ') || 'Tidak ada pesan error') + '<br>' + navigator.userAgent + '</p></div></div>'
+        var bAndroid = /Android/i.test(navigator.userAgent)
+        var bChrome = /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|UCBrowser|OPR|Opera|EdgA|MiuiBrowser|HeyTapBrowser|PhxBrowser|; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)
+        var sChrome = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end'
+        function cssOk() {
+          var t = document.createElement('div')
+          t.className = 'bg-slate-950'
+          t.style.cssText = 'position:absolute;left:-99px;width:1px;height:1px'
+          document.body.appendChild(t)
+          var c = getComputedStyle(t).backgroundColor
+          document.body.removeChild(t)
+          return c === 'rgb(2, 6, 24)'
         }
-        window.addEventListener('error', function (e) { aErr.push((e.message || (e.target && (e.target.src || e.target.href)) || 'error').toString().slice(0, 200)) }, true)
-        window.addEventListener('unhandledrejection', function (e) { aErr.push(String(e.reason).slice(0, 200)) })
-        setTimeout(show, 8000)
+        function show(sWhy) {
+          if (document.getElementById('mud-fail')) return
+          var bTried = false
+          try { bTried = sessionStorage.getItem('mud.toChrome') === location.pathname } catch (e) {}
+          var sBtn = 'display:block;box-sizing:border-box;width:100%;border:0;border-radius:999px;padding:12px 16px;font-weight:600;font-size:14px;margin-top:10px;cursor:pointer'
+          var r0 = document.getElementById('root')
+          if (r0) r0.style.display = 'none'   // isi tanpa gaya disembunyikan agar halaman tidak melebar
+          window.scrollTo(0, 0)
+          var sHtml = '<div id="mud-fail" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#050a14;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#e2e8f0;text-align:center"><div style="max-width:320px;width:100%">' +
+            '<p style="font-size:17px;font-weight:600;margin:0 0 8px">Undangan belum bisa ditampilkan di browser ini</p>' +
+            '<p style="font-size:13px;color:#94a3b8;margin:0 0 14px">' + (bAndroid ? 'Silakan buka lewat Google Chrome.' : 'Silakan salin link lalu buka di Safari atau Google Chrome.') + '</p>' +
+            (bAndroid && !bChrome ? '<a href="' + sChrome + '" style="' + sBtn + ';background:#2563eb;color:#fff;text-decoration:none">Buka di Google Chrome</a>' : '') +
+            '<button id="mud-copy" style="' + sBtn + ';background:#1e293b;color:#e2e8f0">Salin link undangan</button>' +
+            '<button onclick="location.reload()" style="' + sBtn + ';background:transparent;color:#94a3b8;border:1px solid #334155">Muat ulang</button>' +
+            '<p style="font-size:10px;color:#475569;margin-top:16px;word-break:break-word">' + sWhy + (aErr.length ? ' | ' + aErr.join(' | ') : '') + '<br>' + navigator.userAgent + '</p></div></div>'
+          document.body.insertAdjacentHTML('beforeend', sHtml)
+          document.getElementById('mud-copy').onclick = function () {
+            var u = location.href
+            if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { alertCopied() }, prompt0)
+            else prompt0()
+            function prompt0() { window.prompt('Salin link ini:', u) }
+            function alertCopied() { document.getElementById('mud-copy').textContent = 'Link tersalin ✓' }
+          }
+          // Android (bukan Chrome): coba buka otomatis di Chrome, sekali saja per halaman agar tidak berulang
+          if (bAndroid && !bChrome && !bTried) {
+            try { sessionStorage.setItem('mud.toChrome', location.pathname) } catch (e) {}
+            setTimeout(function () { location.href = sChrome }, 600)
+          }
+        }
+        window.addEventListener('error', function (e) { aErr.push(String(e.message || (e.target && (e.target.src || e.target.href)) || 'error').slice(0, 160)) }, true)
+        window.addEventListener('unhandledrejection', function (e) { aErr.push(String(e.reason).slice(0, 160)) })
+        function check() {
+          var r = document.getElementById('root')
+          if (!r || !r.childElementCount) return show('APP_TIDAK_JALAN')
+          if (!cssOk()) return show('TAMPILAN_DITOLAK')
+        }
+        // CSS dicek setelah halaman selesai dimuat; aplikasi diberi waktu 8 detik (internet lambat)
+        window.addEventListener('load', function () { setTimeout(function () { if (!cssOk()) show('TAMPILAN_DITOLAK') }, 1500) })
+        setTimeout(check, 8000)
       })()
     </script>
     <script type="module" src="/src/main.jsx"></script>
