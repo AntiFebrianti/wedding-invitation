@@ -4,7 +4,8 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Heart, Image as ImageIcon, Pencil, Plus, Save, Trash2, Upload, X } from 'lucide-react'
 import { PageHead } from '../../shared/AppLayout.jsx'
-import { uploadMedia } from '../../shared/media.js'
+import FocusPicker, { FocusButton } from '../../shared/FocusPicker.jsx'
+import { focusStyle, readFocus, uploadMedia } from '../../shared/media.js'
 import { useToast } from '../../shared/Toast.jsx'
 import { Btn, Card, Field, Input, Spinner, Textarea } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
@@ -32,6 +33,7 @@ export default function StoriesPage() {
   const { vData: v, bLoading, act } = useLoad('/stories')
   const [vEdit, setEdit] = useState(null) // 'new' | story
   const [bUp, setUp] = useState(false)
+  const [vFocusPhoto, setFocusPhoto] = useState(null)
   if (bLoading || !v) return <Spinner />
 
   const saveStory = async (vBody) => {
@@ -99,7 +101,8 @@ export default function StoriesPage() {
           <div className="grid grid-cols-3 gap-2">
             {v.Photos.map((p, i) => (
               <figure key={p.PhotoId} className="relative">
-                <img src={p.Url} alt={p.Caption} className="aspect-square w-full rounded-xl object-cover ring-1 ring-slate-200" />
+                <img src={p.Url} alt={p.Caption} className="aspect-square w-full rounded-xl object-cover ring-1 ring-slate-200" style={focusStyle(p.Url)} />
+                <span className="absolute left-1 top-1"><FocusButton bSet={readFocus(p.Url).bSet} onClick={() => setFocusPhoto(p)} /></span>
                 <button onClick={() => act(() => api.del(`/stories/photos/${p.PhotoId}`), 'Foto dihapus')} aria-label="Hapus foto" className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-red-600 shadow"><Trash2 size={13} /></button>
                 <div className="absolute inset-x-1 bottom-1 flex justify-between">
                   {i > 0 ? <button onClick={() => reorder('photos', v.Photos, 'PhotoId', i, -1)} className="rounded-md bg-white/90 px-1.5 text-xs" aria-label="Geser kiri">‹</button> : <span />}
@@ -110,6 +113,10 @@ export default function StoriesPage() {
             ))}
           </div>
           {!v.Photos.length && <p className="text-xs text-slate-400">Belum ada foto. Galeri disembunyikan di undangan.</p>}
+          {vFocusPhoto && (
+            <FocusPicker sUrl={vFocusPhoto.Url} onClose={() => setFocusPhoto(null)}
+              onSave={(sNew) => act(() => api.put(`/stories/photos/${vFocusPhoto.PhotoId}`, { url: sNew }), 'Titik fokus disimpan')} />
+          )}
         </Card>
       </div>
     </>
