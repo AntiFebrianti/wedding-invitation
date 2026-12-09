@@ -16,8 +16,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&text=%26&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body>
+  <body style="background:#050a14">
     <div id="root"></div>
+    <!-- Pengaman layar putih: kalau aplikasi gagal dimuat (error / file tidak ditemukan / browser terlalu lama),
+         tampilkan pesan + detail error agar mudah dilaporkan, bukan layar putih kosong. -->
+    <script>
+      (function () {
+        var aErr = []
+        function show() {
+          var r = document.getElementById('root')
+          if (!r || r.childElementCount) return
+          r.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#e2e8f0;text-align:center"><div style="max-width:340px">' +
+            '<p style="font-size:16px;font-weight:600;margin:0 0 8px">Undangan belum bisa dimuat</p>' +
+            '<p style="font-size:13px;color:#94a3b8;margin:0 0 16px">Coba muat ulang halaman. Bila tetap muncul, kirim tangkapan layar ini ke pengirim undangan.</p>' +
+            '<button onclick="location.reload()" style="border:0;border-radius:999px;padding:10px 20px;font-weight:600">Muat ulang</button>' +
+            '<p style="font-size:11px;color:#64748b;margin-top:16px;word-break:break-word">' + (aErr.join(' | ') || 'Tidak ada pesan error') + '<br>' + navigator.userAgent + '</p></div></div>'
+        }
+        window.addEventListener('error', function (e) { aErr.push((e.message || (e.target && (e.target.src || e.target.href)) || 'error').toString().slice(0, 200)) }, true)
+        window.addEventListener('unhandledrejection', function (e) { aErr.push(String(e.reason).slice(0, 200)) })
+        setTimeout(show, 8000)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
