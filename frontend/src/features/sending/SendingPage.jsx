@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Crown, MessageCircle, PartyPopper, Phone, RotateCcw, Send, SkipForward, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHead } from '../../shared/AppLayout.jsx'
-import { ago, bIS_MOBILE, openWhatsApp, renderMessage, sideNick, timeGreet } from '../../shared/format.js'
+import { ago, bCAN_SHARE, bIS_MOBILE, openWhatsApp, renderMessage, sideNick, timeGreet } from '../../shared/format.js'
 import { Badge, Btn, Card, Label, Segmented, Select, Spinner } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
 import TemplateEditor, { Bubble } from './TemplateEditor.jsx'
@@ -122,9 +122,13 @@ export default function SendingPage() {
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_2fr] sm:items-center">
           <Label className="mb-0">Kirim lewat (diingat per nomor pengirim di perangkat ini)</Label>
-          <Segmented aOptions={[['web', 'WhatsApp Web'], ['app', 'Aplikasi WhatsApp']]} sValue={sMode} onChange={chooseMode} />
+          <Segmented aOptions={[['web', 'WhatsApp Web'], ['app', 'Aplikasi WhatsApp'], ...(bCAN_SHARE ? [['share', 'Pilih WA (Bagikan)']] : [])]} sValue={sMode} onChange={chooseMode} />
         </div>
-        <p className="mt-1.5 text-[11px] text-slate-400">{sMode === 'web' ? 'Setiap tamu membuka tab WhatsApp baru (aturan keamanan WhatsApp). Setelah menekan Enter di WhatsApp, tekan Ctrl+W untuk menutup tab itu dan kembali ke sini.' : 'HP, atau laptop yang sudah terpasang WhatsApp Desktop: langsung membuka aplikasi tanpa tab baru.'}</p>
+        <p className="mt-1.5 text-[11px] text-slate-400">{{
+          web: 'Setiap tamu membuka tab WhatsApp baru (aturan keamanan WhatsApp). Setelah menekan Enter di WhatsApp, tekan Ctrl+W untuk menutup tab itu dan kembali ke sini.',
+          app: 'HP, atau laptop yang sudah terpasang WhatsApp Desktop: langsung membuka aplikasi tanpa tab baru. Nomor tamu terisi otomatis, tapi selalu WhatsApp utama.',
+          share: 'Untuk WhatsApp ganda (Samsung Dual Messenger): muncul menu Bagikan, pilih WhatsApp yang berikon ganda, lalu cari & pilih kontak tamu (nomor tidak terisi otomatis).',
+        }[sMode] || ''}</p>
         <div className="mt-5">
           <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
             <span><b className="text-slate-900">{nSent}/{aGroup.length}</b> terkirim{nOpened > 0 && ` · ${nOpened} perlu konfirmasi`}</span>
@@ -141,6 +145,7 @@ export default function SendingPage() {
               <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">{vCur.FullName}{vCur.GuestType === 'GROUP' && <Badge c="blue"><Users size={11} />Grup</Badge>}{vCur.Vip && <Badge c="dark"><Crown size={11} />VIP</Badge>}<Badge>{vCur.Religion === 'MUSLIM' ? 'Muslim' : 'Non-Muslim'}</Badge></p>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500"><Phone size={12} />{vCur.WaNo ? `+${vCur.WaNo}` : 'Tanpa nomor'} · {vCatName[vCur.CategoryId]} · tamu {sideNick(vContent.Couples, vCur.Side)}</p>
               {vCur.GuestType === 'GROUP' && <p className="mt-2 rounded-xl bg-blue-50 p-2.5 text-xs text-blue-800">Undangan grup: setelah WhatsApp terbuka, <b>pilih grup "{vCur.ContactName}"</b> dari daftar chat, lalu kirim.</p>}
+              {sMode === 'share' && vCur.GuestType !== 'GROUP' && <p className="mt-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800">Mode Bagikan: setelah memilih WhatsApp, <b>cari kontak "{vCur.ContactName}"</b> (+{vCur.WaNo}), lalu kirim.</p>}
               <p className="mt-1 text-xs text-slate-500">Dikirim dari: <b>{vSender?.Label || '-'}</b></p>
             </div>
             {vCur.WaStatus === 'OPENED' ? (

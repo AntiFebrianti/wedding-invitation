@@ -76,6 +76,9 @@ export function renderMessage(vCfg, vCouples, vGuest) {
 //           admin menutupnya (Ctrl+W) setelah mengirim
 // =========================
 export const bIS_MOBILE = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+// 'share': menu Bagikan bawaan HP. Di Samsung (Dual Messenger) menampilkan WhatsApp utama & WhatsApp ganda.
+// Nomor tujuan tidak bisa diisi otomatis lewat Bagikan: admin memilih kontak/grup di WhatsApp.
+export const bCAN_SHARE = bIS_MOBILE && typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
 // Grup WhatsApp (tanpa nomor): WhatsApp menampilkan daftar chat, admin memilih grupnya sendiri
 export function waUrl(vCfg, vCouples, vGuest, sMode = 'web') {
@@ -87,6 +90,10 @@ export function waUrl(vCfg, vCouples, vGuest, sMode = 'web') {
 }
 
 export function openWhatsApp(vCfg, vCouples, vGuest, sMode) {
+  if (sMode === 'share' && bCAN_SHARE) {
+    navigator.share({ text: renderMessage(vCfg, vCouples, vGuest) }).catch(() => {})   // dibatalkan admin = abaikan
+    return
+  }
   const sUrl = waUrl(vCfg, vCouples, vGuest, sMode)
   if (sMode === 'app') window.location.href = sUrl
   else window.open(sUrl, 'mud-whatsapp')
