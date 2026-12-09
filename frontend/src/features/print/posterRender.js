@@ -137,9 +137,10 @@ async function drawQr(ctx, sUrl, nX, nY, nSize) {
 
 /**
  * Gambar satu poster ke canvas.
- * vOpt: { vCfg, vCouples, vGuest, sLang ('EN'|'ID'), vImg (Image|null), vFocus {nX,nY}, sLink, nWidth }
+ * vOpt: { vCfg, vCouples, vGuest, sLang ('EN'|'ID'), vImg (Image|null), vFocus {nX,nY}, sLink, nWidth,
+ *         vStamp (Image stempel VIP|null): digambar hanya bila vGuest.Vip }
  */
-export async function renderPoster({ vCfg, vCouples, vGuest, sLang = 'EN', vImg, vFocus = { nX: 50, nY: 30 }, sLink, nWidth = 1748 }) {
+export async function renderPoster({ vCfg, vCouples, vGuest, sLang = 'EN', vImg, vFocus = { nX: 50, nY: 30 }, sLink, nWidth = 1748, vStamp = null }) {
   const T = vPOSTER_TEXT[sLang] || vPOSTER_TEXT.EN
   const nScale = nWidth / nBASE_W
   const c = document.createElement('canvas')
@@ -190,6 +191,7 @@ export async function renderPoster({ vCfg, vCouples, vGuest, sLang = 'EN', vImg,
   spaced(ctx, sB, nX, nNameY, 84 * 0.08, 'left')
   ctx.font = '600 34px PosterSC'
   spaced(ctx, T.sTag, nCx, nNameY + 50, 34 * 0.3)
+  if (vGuest?.Vip && vStamp) drawStamp(ctx, vStamp, nR - 26 - 200, nFy + 26 + 105)
 
   // Kepada Yth. / TO: + nama tamu (otomatis mengecil bila panjang)
   const nToY = nFy + 26 + 590 + 150 + 76
@@ -241,6 +243,18 @@ export async function renderPoster({ vCfg, vCouples, vGuest, sLang = 'EN', vImg,
   ctx.textAlign = 'center'
   ctx.fillText(T.sNote, nVx, nQy + 150 + aAddr.length * 36)
   return c
+}
+
+// Stempel VIP di sudut kanan atas foto: lebih panjang dari aslinya, miring ±16 derajat, boleh menimpa bingkai
+function drawStamp(ctx, vStamp, nCx, nCy) {
+  const nW = 430
+  const nH = (nW * vStamp.naturalHeight) / vStamp.naturalWidth / 1.18
+  ctx.save()
+  ctx.translate(nCx, nCy)
+  ctx.rotate((-16 * Math.PI) / 180)
+  ctx.globalAlpha = 0.93
+  ctx.drawImage(vStamp, -nW / 2, -nH / 2, nW, nH)
+  ctx.restore()
 }
 
 function roundRect(ctx, x, y, w, h, r) {

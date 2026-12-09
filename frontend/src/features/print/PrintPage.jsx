@@ -2,9 +2,10 @@
 // MYWUDINV009 - UNDANGAN CETAK: foto poster, rekap kebutuhan cetak, daftar tamu cetak, pratinjau, unduh PDF
 // Tamu masuk daftar bila "Ikut dicetak" (tamu perorangan tanpa WA otomatis ikut).
 // Bahasa poster per tamu: EN (WANTED) / ID (formal). Link di QR = link undangan pribadi tamu / grup.
+// Tamu VIP mendapat stempel VIP di poster (bisa dimatikan; pilihan disimpan di browser ini).
 // =========================
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Download, Eye, FileText, Printer, Search } from 'lucide-react'
+import { CheckCircle2, Crown, Download, Eye, FileText, Printer, Search } from 'lucide-react'
 import { PageHead } from '../../shared/AppLayout.jsx'
 import { Badge, Btn, Card, Modal, Segmented, Spinner, sInputCls } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
@@ -13,11 +14,14 @@ import { usePoster } from './usePoster.js'
 
 const vPAPER = { A5x2: 'A5 (2 per A4)', A4: 'A4 penuh' }
 const nSheets = (n, sPaper) => (sPaper === 'A5x2' ? Math.ceil(n / 2) : n)
+const sVIP_KEY = 'mud.posterVipStamp'
+const readVip = () => { try { return localStorage.getItem(sVIP_KEY) !== 'N' } catch { return true } }
 
 export default function PrintPage() {
   const { vData: aGuests, setData, bLoading, bBusy, act } = useLoad('/guests')
   const { vData: vContent, setData: setContent, act: actContent } = useLoad('/content')
-  const vPoster = usePoster(vContent)
+  const [bVipStamp, setVipStamp] = useState(readVip)
+  const vPoster = usePoster(vContent, bVipStamp)
   const [sTab, setTab] = useState('TODO')
   const [sQuery, setQuery] = useState('')
   const [aSel, setSel] = useState([])
@@ -48,6 +52,8 @@ export default function PrintPage() {
   const nDone = aPrint.filter((g) => g.PrintedAt).length
   const nTodo = nTotal - nDone
   const nEn = aPrint.filter((g) => g.PosterLang !== 'ID').length
+  const nVip = aPrint.filter((g) => g.Vip).length
+  const toggleVip = (e) => { setVipStamp(e.target.checked); try { localStorage.setItem(sVIP_KEY, e.target.checked ? 'Y' : 'N') } catch { /* mode privat */ } }
   const nSpare = (n) => Math.ceil(n * 1.1)
   const aSelGuests = aPrint.filter((g) => aSel.includes(g.GuestId))
 
@@ -98,7 +104,7 @@ export default function PrintPage() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <Stat sLabel="Total" n={nTotal} /><Stat sLabel="Sudah" n={nDone} /><Stat sLabel="Belum" n={nTodo} />
               </div>
-              <p className="mt-3 text-xs text-slate-500">Bahasa poster: <b className="text-slate-800">{nEn}</b> Inggris · <b className="text-slate-800">{nTotal - nEn}</b> Indonesia</p>
+              <p className="mt-3 text-xs text-slate-500">Bahasa poster: <b className="text-slate-800">{nEn}</b> Inggris · <b className="text-slate-800">{nTotal - nEn}</b> Indonesia · <b className="text-slate-800">{nVip}</b> VIP</p>
               <table className="mt-3 w-full text-xs">
                 <thead className="text-slate-500"><tr><th className="py-1 text-left font-medium">Ukuran</th><th className="text-right font-medium">Kertas A4</th><th className="text-right font-medium">+10% cadangan</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
@@ -125,6 +131,9 @@ export default function PrintPage() {
             <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-slate-50 p-3 text-sm">
               <span className="text-xs text-slate-500">Ukuran</span>
               <div className="w-64 max-w-full"><Segmented aOptions={Object.entries(vPAPER)} sValue={sPaper} onChange={setPaper} /></div>
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                <input type="checkbox" className="h-4 w-4 accent-blue-600" checked={bVipStamp} onChange={toggleVip} />Stempel VIP
+              </label>
               <Btn v="dark" className="ml-auto" disabled={!aSel.length || !vPoster.bReady || !!vProg} onClick={download}>
                 <Download size={15} />{vProg ? `Membuat ${vProg.n}/${vProg.nTotal}…` : `Unduh PDF (${aSel.length})`}
               </Btn>
@@ -147,7 +156,7 @@ export default function PrintPage() {
                     <tr key={g.GuestId} className={vFirst?.GuestId === g.GuestId ? 'bg-blue-50/60' : ''}>
                       <td className="p-2.5"><input type="checkbox" className="h-4 w-4 accent-blue-600" checked={aSel.includes(g.GuestId)} onChange={() => toggle(g.GuestId)} aria-label={`Pilih ${g.FullName}`} /></td>
                       <td className="p-2.5">
-                        <p className="font-medium text-slate-900">{g.FullName}</p>
+                        <p className="flex items-center gap-1.5 font-medium text-slate-900">{g.FullName}{g.Vip && <Badge c="dark"><Crown size={10} />VIP</Badge>}</p>
                         <p className="text-[11px] text-slate-400">{g.GuestType === 'GROUP' ? 'Grup' : g.WaNo ? 'Juga dikirim WA' : 'Tanpa WA'}</p>
                       </td>
                       <td className="p-2.5">

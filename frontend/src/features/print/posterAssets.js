@@ -9,6 +9,7 @@ import ost700Url from '@fontsource/old-standard-tt/files/old-standard-tt-latin-7
 import csc600Url from '@fontsource/cormorant-sc/files/cormorant-sc-latin-600-normal.woff2?url'
 import csc700Url from '@fontsource/cormorant-sc/files/cormorant-sc-latin-700-normal.woff2?url'
 import ost400ItUrl from '@fontsource/old-standard-tt/files/old-standard-tt-latin-400-italic.woff2?url'
+import vipStampUrl from '../../assets/print/vip-stamp.webp'
 
 let pFonts = null
 
@@ -63,4 +64,11 @@ export function loadImage(sSrc) {
     vImg.onerror = () => fnErr(new Error('Foto poster gagal dimuat'))
     vImg.src = sSrc
   })
+}
+
+// Stempel VIP (latar sudah transparan, posisi lurus; kemiringan diatur saat digambar)
+let pStamp = null
+export function loadVipStamp() {
+  if (!pStamp) pStamp = loadImage(vipStampUrl).catch((e) => { pStamp = null; throw e })
+  return pStamp
 }
