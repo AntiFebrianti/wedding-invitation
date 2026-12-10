@@ -2,18 +2,23 @@
 // MYWUDINV003 - KIRIM WHATSAPP: antrean per kategori lewat wa.me
 // Buka WA -> kirim di HP -> kembali -> "Ya, terkirim" -> tamu berikutnya otomatis muncul.
 // Tamu berstatus OPENED (dibuka tapi belum dikonfirmasi) selalu didahulukan agar tidak ada yang terlewat.
+// Sertakan poster (opsional, default mati): laptop = poster disalin ke clipboard lalu Ctrl+V di WhatsApp;
+// HP = menu Bagikan berisi gambar poster + teks undangan sebagai keterangan.
 // =========================
 import { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Crown, MessageCircle, PartyPopper, Phone, RotateCcw, Send, SkipForward, Users } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Crown, ImageIcon, MessageCircle, PartyPopper, Phone, RotateCcw, Send, SkipForward, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHead } from '../../shared/AppLayout.jsx'
 import { ago, bCAN_SHARE, bIS_MOBILE, openWhatsApp, renderMessage, sideNick, timeGreet } from '../../shared/format.js'
+import { useToast } from '../../shared/Toast.jsx'
 import { Badge, Btn, Card, Label, Segmented, Select, Spinner } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
+import PosterPanel from './PosterPanel.jsx'
 import TemplateEditor, { Bubble } from './TemplateEditor.jsx'
 
 const sSENDER_KEY = 'mud.senderId'
 const sMODE_KEY = 'mud.waMode'
+const sPOSTER_KEY = 'mud.waPoster'
 const readLocal = (sKey) => {
   try {
     return localStorage.getItem(sKey)
@@ -48,6 +53,9 @@ export default function SendingPage() {
   const [iSender, setSender] = useState(readSender)
   const sDefMode = readLocal(sMODE_KEY) || (bIS_MOBILE ? 'app' : 'web')
   const [sMode, setMode] = useState(() => readModeMap()[readSender()] || sDefMode)
+  const [bPoster, setPoster] = useState(() => readLocal(sPOSTER_KEY) === 'Y')
+  const [vPost, setPost] = useState(null)   // poster siap kirim: { iId, sLang, vBlob }
+  const toast = useToast()
 
   if (bLoading || !aGuests || !vSet || !vContent) return <Spinner />
 
@@ -75,9 +83,52 @@ export default function SendingPage() {
     writeLocal(sMODE_KEY, s)
     if (vSender) writeLocal(sMODE_KEY + 'BySender', JSON.stringify({ ...readModeMap(), [vSender.SenderId]: s }))
   }
-  const openWa = (vGuest, bMark) => {
-    openWhatsApp(vContent.Config, vContent.Couples, vGuest, sMode)
+  const togglePoster = (e) => {
+    setPoster(e.target.checked)
+    writeLocal(sPOSTER_KEY, e.target.checked ? 'Y' : 'N')
+  }
+  const openWa = async (vGuest, bMark) => {
+    if (bPoster && !(await sendPoster(vGuest))) return
+    if (!bPoster || !bIS_MOBILE) openWhatsApp(vContent.Config, vContent.Couples, vGuest, sMode)
     if (bMark) setTimeout(() => setStatus(vGuest, 'OPENED'), 300)
+  }
+  // true = lanjut. HP: poster + teks dibagikan sekaligus. Laptop: poster disalin dulu, WhatsApp dibuka sesudahnya.
+  const sendPoster = async (vGuest) => {
+    if (vPost?.iId !== vGuest.GuestId) {
+      toast.info('Poster masih disiapkan, coba lagi sebentar.')
+      return false
+    }
+    if (bIS_MOBILE) {
+      const vFile = new File([vPost.vBlob], 'Undangan-Pernikahan.jpg', { type: 'image/jpeg' })
+      if (!navigator.canShare?.({ files: [vFile] })) {
+        toast.error('Browser HP ini tidak bisa membagikan gambar. Pakai Chrome, atau matikan "Sertakan poster".')
+        return false
+      }
+      try {
+        await navigator.share({ files: [vFile], text: renderMessage(vContent.Config, vContent.Couples, vGuest) })
+        return true
+      } catch (e) {
+        if (e.name !== 'AbortError') toast.error('Gagal membuka menu Bagikan.')
+        return false
+      }
+    }
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': vPost.vBlob })])
+      toast.success('Poster tersalin. Di WhatsApp: Ctrl+V lalu Enter, kemudian Enter lagi untuk pesan.')
+    } catch {
+      // browser menolak clipboard gambar -> unduh poster, lampirkan manual
+      const vA = document.createElement('a')
+      vA.href = URL.createObjectURL(vPost.vBlob)
+      vA.download = `Poster-${vGuest.ContactName || 'tamu'}.png`
+      vA.click()
+      setTimeout(() => URL.revokeObjectURL(vA.href), 5000)
+      toast.info('Poster diunduh (clipboard ditolak browser). Lampirkan manual di WhatsApp.')
+    }
+    return true
+  }
+  const setLang = async (vGuest, sLang) => {
+    const vOut = await act(() => api.put(`/guests/${vGuest.GuestId}/poster-lang`, { posterLang: sLang }), null, false)
+    if (vOut) setData(aGuests.map((g) => (g.GuestId === vOut.GuestId ? vOut : g)))
   }
   const setStatus = async (vGuest, sStatus, sOk) => {
     const vOut = await act(() => api.patch(`/sending/${vGuest.GuestId}`, { status: sStatus, senderId: vSender?.SenderId ?? null }), sOk, false)
@@ -130,6 +181,15 @@ export default function SendingPage() {
           app: 'HP, atau laptop yang sudah terpasang WhatsApp Desktop: langsung membuka aplikasi tanpa tab baru. Nomor tamu terisi otomatis, tapi selalu WhatsApp utama.',
           share: 'Untuk WhatsApp ganda (Samsung Dual Messenger): muncul menu Bagikan, pilih WhatsApp yang berikon ganda, lalu cari & pilih kontak tamu (nomor tidak terisi otomatis).',
         }[sMode] || ''}</p>
+        <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-2xl bg-slate-50 p-3 text-sm">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-blue-600" checked={bPoster} onChange={togglePoster} />
+          <span>
+            <span className="flex items-center gap-1.5 font-medium text-slate-800"><ImageIcon size={14} />Sertakan poster undangan (gambar)</span>
+            <span className="block text-[11px] text-slate-500">{bIS_MOBILE
+              ? 'HP: menu Bagikan berisi poster + pesan sebagai keterangan. Pilih WhatsApp, lalu cari kontak tamu (nomor tidak terisi otomatis).'
+              : 'Laptop: poster disalin otomatis. Di WhatsApp tekan Ctrl+V → Enter (poster terkirim), lalu Enter lagi (pesan & link).'}</span>
+          </span>
+        </label>
         <div className="mt-5">
           <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
             <span><b className="text-slate-900">{nSent}/{aGroup.length}</b> terkirim{nOpened > 0 && ` · ${nOpened} perlu konfirmasi`}</span>
@@ -162,13 +222,23 @@ export default function SendingPage() {
               </div>
             )}
             <ol className="mt-4 space-y-1 text-xs text-slate-500">
-              <li>1. Tekan tombol hijau → WhatsApp terbuka dengan pesan siap kirim.</li>
-              <li>2. Tekan kirim di WhatsApp, lalu kembali ke halaman ini.</li>
+              {bPoster && !bIS_MOBILE ? (
+                <>
+                  <li>1. Tekan tombol hijau → poster tersalin & WhatsApp terbuka dengan pesan siap kirim.</li>
+                  <li>2. Di WhatsApp: <b>Ctrl+V → Enter</b> (poster), lalu <b>Enter</b> (pesan). Kembali ke sini.</li>
+                </>
+              ) : (
+                <>
+                  <li>1. Tekan tombol hijau → {bPoster ? 'menu Bagikan muncul: pilih WhatsApp & kontak tamu.' : 'WhatsApp terbuka dengan pesan siap kirim.'}</li>
+                  <li>2. Tekan kirim di WhatsApp, lalu kembali ke halaman ini.</li>
+                </>
+              )}
               <li>3. Tekan <b>Ya, terkirim</b> → tamu berikutnya muncul.</li>
             </ol>
             {aSkip.length > 0 && <Btn v="light" bSm className="mt-3" onClick={() => setSkip([])}>Kembalikan {aSkip.length} yang dilewati ke antrean</Btn>}
           </Card>
           <Card sTitle="Pratinjau pesan" sSub={vCur.Religion === 'MUSLIM' ? 'Salam Muslim' : `Salam non-Muslim: "${timeGreet()}" (jam WIB saat ini)`}>
+            {bPoster && <PosterPanel vContent={vContent} vGuest={vCur} sType={bIS_MOBILE ? 'image/jpeg' : 'image/png'} onReady={setPost} onLang={setLang} bBusy={bBusy} />}
             <Bubble sText={renderMessage(vContent.Config, vContent.Couples, vCur)} />
           </Card>
         </div>

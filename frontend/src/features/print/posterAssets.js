@@ -72,3 +72,9 @@ export function loadVipStamp() {
   if (!pStamp) pStamp = loadImage(vipStampUrl).catch((e) => { pStamp = null; throw e })
   return pStamp
 }
+
+// Sakelar "Stempel VIP" (menu Undangan Cetak) dipakai juga oleh poster WhatsApp
+export const sVIP_STAMP_KEY = 'mud.posterVipStamp'
+export function readVipStamp() {
+  try { return localStorage.getItem(sVIP_STAMP_KEY) !== 'N' } catch { return true }
+}

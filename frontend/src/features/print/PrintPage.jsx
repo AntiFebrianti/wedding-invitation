@@ -9,18 +9,17 @@ import { CheckCircle2, Crown, Download, Eye, FileText, Printer, Search } from 'l
 import { PageHead } from '../../shared/AppLayout.jsx'
 import { Badge, Btn, Card, Modal, Segmented, Spinner, sInputCls } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
+import { readVipStamp, sVIP_STAMP_KEY } from './posterAssets.js'
 import PosterPhotoCard from './PosterPhotoCard.jsx'
 import { usePoster } from './usePoster.js'
 
 const vPAPER = { A5x2: 'A5 (2 per A4)', A4: 'A4 penuh' }
 const nSheets = (n, sPaper) => (sPaper === 'A5x2' ? Math.ceil(n / 2) : n)
-const sVIP_KEY = 'mud.posterVipStamp'
-const readVip = () => { try { return localStorage.getItem(sVIP_KEY) !== 'N' } catch { return true } }
 
 export default function PrintPage() {
   const { vData: aGuests, setData, bLoading, bBusy, act } = useLoad('/guests')
   const { vData: vContent, setData: setContent, act: actContent } = useLoad('/content')
-  const [bVipStamp, setVipStamp] = useState(readVip)
+  const [bVipStamp, setVipStamp] = useState(readVipStamp)
   const vPoster = usePoster(vContent, bVipStamp)
   const [sTab, setTab] = useState('TODO')
   const [sQuery, setQuery] = useState('')
@@ -53,7 +52,7 @@ export default function PrintPage() {
   const nTodo = nTotal - nDone
   const nEn = aPrint.filter((g) => g.PosterLang !== 'ID').length
   const nVip = aPrint.filter((g) => g.Vip).length
-  const toggleVip = (e) => { setVipStamp(e.target.checked); try { localStorage.setItem(sVIP_KEY, e.target.checked ? 'Y' : 'N') } catch { /* mode privat */ } }
+  const toggleVip = (e) => { setVipStamp(e.target.checked); try { localStorage.setItem(sVIP_STAMP_KEY, e.target.checked ? 'Y' : 'N') } catch { /* mode privat */ } }
   const nSpare = (n) => Math.ceil(n * 1.1)
   const aSelGuests = aPrint.filter((g) => aSel.includes(g.GuestId))
 
