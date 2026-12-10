@@ -1,4 +1,4 @@
-// =========================
+﻿// =========================
 // KONFIGURASI VITE (FRONTEND UNDANGAN MYWUDINV)
 // =========================
 import react from '@vitejs/plugin-react'
@@ -48,12 +48,16 @@ export default defineConfig({
   },
 
   // =========================
-  // DEV SERVER: /api diteruskan ke backend lokal (uvicorn di port 8000)
+  // DEV SERVER: port khusus undangan (5180 + backend 8020) agar tidak bentrok dengan myfinaa (5173 + 8000)
+  // strictPort: bila 5180 terpakai, gagal dengan jelas (tidak pindah diam-diam ke port lain)
+  // Jalankan backend: uvicorn app:app --reload --port 8020
   // =========================
   server: {
+    port: 5180,
+    strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8020',
         changeOrigin: true,
       },
     },

@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     MONGODB_URI: str
     MONGODB_DB: str = "DVMYWINV"
     JWT_SECRET_KEY: str
-    FRONTEND_ORIGIN: str = "http://localhost:5173"
+    FRONTEND_ORIGIN: str = "http://localhost:5180"
     APP_TIMEZONE: str = "Asia/Jakarta"
     # Cloudinary (unggah foto & musik langsung dari browser, ditandatangani backend)
     CLOUDINARY_CLOUD_NAME: str = ""
