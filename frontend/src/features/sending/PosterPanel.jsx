@@ -2,16 +2,15 @@
 // PANEL POSTER DI KIRIM WHATSAPP (tahap 2)
 // Poster tamu yang sedang di antrean langsung dibuat di latar belakang, sehingga saat tombol hijau ditekan
 // gambarnya sudah siap (menu Bagikan HP & clipboard laptop harus dipanggil cepat setelah klik).
-// Bahasa poster per tamu, sama dengan poster cetak (diubah di sini = ikut berubah di Undangan Cetak).
+// Bahasa: tamu yang ikut dicetak memakai bahasa posternya; tamu lain selalu bahasa Inggris (tanpa pengaturan tambahan).
 // =========================
 import { useEffect, useState } from 'react'
 import { ImageIcon } from 'lucide-react'
-import { Segmented } from '../../shared/ui.jsx'
 
-export default function PosterPanel({ vContent, vGuest, sType, onReady, onLang, bBusy }) {
+export default function PosterPanel({ vContent, vGuest, sType, onReady }) {
   const [sUrl, setUrl] = useState('')
   const [sErr, setErr] = useState('')
-  const sLang = vGuest.PosterLang || 'EN'
+  const sLang = vGuest.Print ? vGuest.PosterLang || 'EN' : 'EN'
 
   useEffect(() => {
     let bAlive = true
@@ -39,15 +38,13 @@ export default function PosterPanel({ vContent, vGuest, sType, onReady, onLang, 
     <div className="mb-4 rounded-2xl border border-slate-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"><ImageIcon size={14} />Poster yang ikut terkirim</p>
-        <div className="w-56 max-w-full">
-          <Segmented aOptions={[['EN', 'Inggris'], ['ID', 'Indonesia']]} sValue={sLang} onChange={(s) => !bBusy && s !== sLang && onLang(vGuest, s)} />
-        </div>
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">{sLang === 'ID' ? 'Indonesia' : 'Inggris'}</span>
       </div>
       <div className="mt-3 grid place-items-center rounded-xl bg-slate-100 p-2">
         {sUrl ? <img src={sUrl} alt="Poster untuk tamu ini" className="max-h-80 rounded-lg shadow" />
           : <p className="py-16 text-xs text-slate-400">{sErr || 'Menyiapkan poster…'}</p>}
       </div>
-      <p className="mt-2 text-[11px] text-slate-400">Pesan & undangan online tetap bahasa Indonesia; bahasa di sini hanya untuk gambar poster.</p>
+      <p className="mt-2 text-[11px] text-slate-400">Tamu yang tidak dicetak selalu bahasa Inggris. Tamu cetak mengikuti bahasa posternya (ubah di Tamu & Kontak).</p>
     </div>
   )
 }

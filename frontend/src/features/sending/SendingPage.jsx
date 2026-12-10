@@ -126,10 +126,7 @@ export default function SendingPage() {
     }
     return true
   }
-  const setLang = async (vGuest, sLang) => {
-    const vOut = await act(() => api.put(`/guests/${vGuest.GuestId}/poster-lang`, { posterLang: sLang }), null, false)
-    if (vOut) setData(aGuests.map((g) => (g.GuestId === vOut.GuestId ? vOut : g)))
-  }
+
   const setStatus = async (vGuest, sStatus, sOk) => {
     const vOut = await act(() => api.patch(`/sending/${vGuest.GuestId}`, { status: sStatus, senderId: vSender?.SenderId ?? null }), sOk, false)
     if (vOut) setData(aGuests.map((g) => (g.GuestId === vOut.GuestId ? vOut : g)))
@@ -238,7 +235,7 @@ export default function SendingPage() {
             {aSkip.length > 0 && <Btn v="light" bSm className="mt-3" onClick={() => setSkip([])}>Kembalikan {aSkip.length} yang dilewati ke antrean</Btn>}
           </Card>
           <Card sTitle="Pratinjau pesan" sSub={vCur.Religion === 'MUSLIM' ? 'Salam Muslim' : `Salam non-Muslim: "${timeGreet()}" (jam WIB saat ini)`}>
-            {bPoster && <PosterPanel vContent={vContent} vGuest={vCur} sType={bIS_MOBILE ? 'image/jpeg' : 'image/png'} onReady={setPost} onLang={setLang} bBusy={bBusy} />}
+            {bPoster && <PosterPanel vContent={vContent} vGuest={vCur} sType={bIS_MOBILE ? 'image/jpeg' : 'image/png'} onReady={setPost} />}
             <Bubble sText={renderMessage(vContent.Config, vContent.Couples, vCur)} />
           </Card>
         </div>

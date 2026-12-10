@@ -132,7 +132,7 @@ export default function GuestsPage() {
             <button onClick={() => bulk({ print: true }, 'Masuk daftar cetak')} className="rounded-xl bg-slate-800 px-3 py-2 text-xs">Ikut dicetak</button>
             <button onClick={() => bulk({ print: false }, 'Keluar dari daftar cetak (tamu tanpa WA tetap dicetak)')} className="rounded-xl bg-slate-800 px-3 py-2 text-xs">Tidak dicetak</button>
             <select className="rounded-xl bg-slate-800 px-3 py-2 text-xs" value="" onChange={(e) => e.target.value && bulk({ posterLang: e.target.value }, 'Bahasa poster diubah')} aria-label="Bahasa poster">
-              <option value="">Bahasa poster…</option>
+              <option value="">Bahasa poster (tamu cetak)…</option>
               <option value="EN">Inggris</option>
               <option value="ID">Indonesia</option>
             </select>
@@ -156,7 +156,7 @@ export default function GuestsPage() {
                 <tr key={g.GuestId} className={aSel.includes(g.GuestId) ? 'bg-blue-50/50' : ''}>
                   <td className="p-2.5"><input type="checkbox" className="h-4 w-4 accent-blue-600" checked={aSel.includes(g.GuestId)} onChange={() => toggle(g.GuestId)} aria-label={`Pilih ${g.FullName}`} /></td>
                   <td className="p-2.5">
-                    <p className="flex items-center gap-1.5 font-medium text-slate-900">{g.FullName}{g.GuestType === 'GROUP' && <Badge c="blue"><Users size={10} />Grup</Badge>}{g.Vip && <Badge c="dark"><Crown size={10} />VIP</Badge>}{g.Print ? <Badge c="warn"><Printer size={10} />Cetak {g.PosterLang}</Badge> : g.PosterLang === 'ID' && <Badge>Poster ID</Badge>}</p>
+                    <p className="flex items-center gap-1.5 font-medium text-slate-900">{g.FullName}{g.GuestType === 'GROUP' && <Badge c="blue"><Users size={10} />Grup</Badge>}{g.Vip && <Badge c="dark"><Crown size={10} />VIP</Badge>}{g.Print && <Badge c="warn"><Printer size={10} />Cetak {g.PosterLang}</Badge>}</p>
                     <p className="text-[11px] text-slate-400">{g.GuestType === 'GROUP' ? `${g.ContactName} · ±${g.EstPax || 'default'} org · kuota ${g.MaxResp} konfirmasi` : `${g.ContactName} · ${g.WaNo ? '+' + g.WaNo : 'tanpa WA'}`} · {g.Religion === 'MUSLIM' ? 'Muslim' : 'Non-Muslim'}</p>
                   </td>
                   <td className="p-2.5 text-xs">{vCatName[g.CategoryId] || '-'}</td>
