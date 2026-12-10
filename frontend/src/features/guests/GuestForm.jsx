@@ -1,7 +1,8 @@
 // =========================
 // FORM TAMBAH / UBAH TAMU (modal)
 // - Perorangan: nama, nomor WA (kosong = undangan cetak), pendamping (jumlah yang hadir diisi sendiri oleh tamu)
-// - Ikut dicetak + bahasa poster: dipakai menu Undangan Cetak (tamu tanpa WA otomatis dicetak)
+// - Ikut dicetak: masuk menu Undangan Cetak (tamu tanpa WA otomatis dicetak)
+// - Bahasa poster: selalu tampil, dipakai poster cetak & poster WhatsApp
 // - Grup WhatsApp: nama grup, tanpa nomor WA; perkiraan yang hadir (catering & souvenir); kuota konfirmasi
 // =========================
 import { useState } from 'react'
@@ -107,12 +108,10 @@ export default function GuestForm({ vGuest, aCategories, vCouples, onSave, onClo
             Ikut dicetak (masuk daftar Undangan Cetak)
           </label>
           {bNoWa && <p className="mt-1 text-xs text-slate-500">Tanpa nomor WA, tamu ini otomatis jadi tamu cetak.</p>}
-          {bPrint && (
-            <div className="mt-3 space-y-1.5">
-              <span className="text-xs text-slate-500">Bahasa poster (WA & undangan online tetap bahasa Indonesia)</span>
-              <Segmented aOptions={[['EN', 'Inggris (WANTED)'], ['ID', 'Indonesia (formal)']]} sValue={v.posterLang} onChange={(sL) => setV({ ...v, posterLang: sL })} />
-            </div>
-          )}
+          <div className="mt-3 space-y-1.5">
+            <span className="text-xs text-slate-500">Bahasa poster: untuk poster cetak & poster yang ikut dikirim lewat WA (pesan & undangan online tetap bahasa Indonesia)</span>
+            <Segmented aOptions={[['EN', 'Inggris (WANTED)'], ['ID', 'Indonesia (formal)']]} sValue={v.posterLang} onChange={(sL) => setV({ ...v, posterLang: sL })} />
+          </div>
         </div>
         <Btn v="dark" type="submit" className="w-full" disabled={bBusy}>
           <Save size={16} />
