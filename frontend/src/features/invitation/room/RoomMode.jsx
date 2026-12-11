@@ -6,10 +6,11 @@
 // =========================
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LayoutList, Music, PenLine, Sparkles, VolumeX } from 'lucide-react'
-import imgRoom from '../../../assets/invitation/room-betawi.webp'
+import imgRoom from '../../../assets/invitation/room/base.webp'
 import { dateText } from '../../../shared/format.js'
 import { useInv } from '../motion.jsx'
 import { aROOM_ITEMS, hasGift } from './roomItems.jsx'
+import RoomSprites from './RoomSprites.jsx'
 
 const nRATIO = 9 / 16
 
@@ -58,6 +59,7 @@ export default function RoomMode({ onPick, onClassic, bDim, vMusic }) {
         <div className={`absolute inset-0 ${bWide ? 'room-fade-x' : ''}`}>
           <img src={imgRoom} alt="Ruangan pengantin Betawi" className="room-fade-y absolute inset-0 h-full w-full select-none" draggable="false" />
         </div>
+        <RoomSprites />
 
         {/* judul (bagian atas gambar polos) */}
         <div className="pointer-events-none absolute inset-x-0 top-[6.5%] text-center">
