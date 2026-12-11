@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { CalendarDays, Monitor, Save } from 'lucide-react'
 import { PageHead } from '../../shared/AppLayout.jsx'
-import { Btn, Card, Field, Input, Segmented, Spinner, Textarea } from '../../shared/ui.jsx'
+import { Btn, Card, Field, Input, Segmented, Select, Spinner, Textarea } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
 import CoupleCard from './CoupleCard.jsx'
 import { MusicCard, PhotoSet } from './MediaCards.jsx'
@@ -36,7 +36,7 @@ function EventCard({ vCfg, onSave, bBusy }) {
   )
 }
 
-function DisplayCard({ vCfg, onSave }) {
+function DisplayCard({ vCfg, aMusic, onSave }) {
   return (
     <Card sTitle="Tampilan undangan" vIcon={Monitor}>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -46,6 +46,17 @@ function DisplayCard({ vCfg, onSave }) {
         <Field sLabel="Efek kaca" sHint="Ringan: tanpa efek buram di belakang kartu. Pilih jika scroll patah-patah di HP Android kelas bawah.">
           <Segmented aOptions={[['BLUR', 'Blur'], ['FLAT', 'Ringan']]} sValue={vCfg.GlassMode} onChange={(s) => onSave({ glassMode: s })} />
         </Field>
+        <Field sLabel="Mode Interaktif (ruangan Betawi)" sHint="Aktif: di sampul muncul tombol kedua 'Mode Interaktif'. Undangan biasa tetap jadi pilihan utama. Matikan bila ilustrasi belum siap.">
+          <Segmented aOptions={[[true, 'Aktif'], [false, 'Mati']]} sValue={!!vCfg.RoomMode} onChange={(b) => onSave({ roomMode: b })} />
+        </Field>
+        {vCfg.RoomMode && (
+          <Field sLabel="Musik Mode Interaktif" sHint="Lagu diambil dari daftar Musik latar (bagian lagu yang diatur di sana ikut dipakai). Berganti otomatis saat tamu pindah mode.">
+            <Select value={vCfg.RoomMusicId || 0} onChange={(e) => onSave({ roomMusicId: Number(e.target.value) })}>
+              <option value={0}>Sama dengan undangan biasa</option>
+              {aMusic.filter((m) => m.AudioUrl).map((m) => <option key={m.MusicId} value={m.MusicId}>{m.Title}</option>)}
+            </Select>
+          </Field>
+        )}
       </div>
     </Card>
   )
@@ -81,7 +92,7 @@ export default function ContentPage() {
         <PhotoSet sKey="bgUrls" nMax={3} aUrls={v.Config.BgUrls} onSave={saveCfg}
           sTitle="Foto latar di balik kaca" sSub="Maks. 3 foto. Diam di belakang isi undangan dan berganti halus per section. Kosong = memakai foto sampul. Pilih foto yang tenang." />
         <MusicCard vCfg={v.Config} aMusic={v.Music} onSaveCfg={saveCfg} onMusic={setMusic} />
-        <DisplayCard vCfg={v.Config} onSave={saveCfg} />
+        <DisplayCard vCfg={v.Config} aMusic={v.Music} onSave={saveCfg} />
       </div>
     </>
   )

@@ -14,7 +14,7 @@ import { Gifts, Head, Rsvp } from './RsvpGift.jsx'
 // Pola kolase per 6 foto: 1 besar melebar, 1 tinggi, 2 kecil, 2 tinggi
 const aBENTO = ['col-span-2 row-span-2', 'row-span-2', '', '', 'row-span-2', 'row-span-2']
 
-function Stories() {
+export function Stories() {
   const { vInv } = useInv()
   if (!vInv.Stories.length) return null
   return (
@@ -32,7 +32,7 @@ function Stories() {
   )
 }
 
-function Gallery() {
+export function Gallery() {
   const { vInv } = useInv()
   const aPhotos = vInv.Photos
   const vRef = useRef(null)
@@ -71,7 +71,7 @@ function Gallery() {
   )
 }
 
-function Hadith() {
+export function Hadith() {
   const { vInv } = useInv()
   const h = vInv.Hadith
   if (!h) return null
@@ -88,8 +88,6 @@ function Hadith() {
 }
 
 export default function InvitationBottom() {
-  const { vInv } = useInv()
-  const { Couples: c, Config: vCfg, Guest: g } = vInv
   return (
     <>
       <Stories />
@@ -97,6 +95,17 @@ export default function InvitationBottom() {
       <Rsvp />
       <Hadith />
       <Gifts />
+      <Closing />
+    </>
+  )
+}
+
+// PENUTUP (dipakai juga oleh Mode Interaktif)
+export function Closing() {
+  const { vInv } = useInv()
+  const { Couples: c, Config: vCfg, Guest: g } = vInv
+  return (
+    <>
       {/* PENUTUP: kalimat -> terima kasih -> salam (Muslim) -> tanda tangan nama -> cap logo + hashtag */}
       <footer data-bg="0" className="bg-slate-950/75 px-5 py-10 text-center backdrop-blur-md"><Reveal>
         <p className="mx-auto max-w-xs text-[13px] leading-relaxed text-slate-300">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>

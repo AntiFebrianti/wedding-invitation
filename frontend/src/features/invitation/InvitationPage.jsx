@@ -2,9 +2,12 @@
 // UNDANGAN TAMU (/inv/:sToken) - gaya kaca gelap di dalam bingkai HP (laptop & HP), tombol layar penuh
 // - Tidak ada tombol Regular/VIP/Admin untuk tamu. ?preview=1 = pratinjau dari dashboard (tidak tercatat "dibuka").
 // - Tombol musik & layar penuh menjadi transparan selama layar di-scroll agar tidak menutupi isi.
+// - Mode Interaktif (bila diaktifkan admin): tamu memilih di sampul; pilihan terakhir diingat di HP tamu.
+//   Ruangan tampil penuh layar tanpa bingkai HP; bingkai HP (berisi bagian undangan) muncul saat benda diketuk.
+//   Musik bisa berbeda per mode (RoomMusic); kode ruangan dimuat terpisah (lazy) agar versi biasa tetap ringan.
 // =========================
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, Gift, Home, Image as ImageIcon, Maximize2, MessageCircle, Minimize2, Music, Users, VolumeX } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { CalendarDays, Gift, Home, Image as ImageIcon, Maximize2, MessageCircle, Minimize2, Music, Sparkles, Users, VolumeX } from 'lucide-react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { apiFetch } from '../../shared/api.service.js'
 import { applyRange, focusStyle } from '../../shared/media.js'
@@ -14,6 +17,11 @@ import InvitationBottom from './InvitationBottom.jsx'
 import InvitationTop from './InvitationTop.jsx'
 import { animAllowed, InvContext, useProgressive } from './motion.jsx'
 import { readRespKey } from './RsvpGroup.jsx'
+
+const RoomMode = lazy(() => import('./room/RoomMode.jsx'))
+const RoomPanel = lazy(() => import('./room/RoomPanel.jsx'))
+const sVIEW_KEY = 'mud.invView'
+const readView = () => { try { return localStorage.getItem(sVIEW_KEY) === 'ROOM' ? 'ROOM' : 'CLASSIC' } catch { return 'CLASSIC' } }
 
 export const scrollToSec = (sId) => document.getElementById(sId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
@@ -59,6 +67,9 @@ export default function InvitationPage() {
   const [bPlay, setPlay] = useState(false)
   const [bFull, setFull] = useState(false)
   const [bScrolling, setScrolling] = useState(false)
+  const [sViewSel, setViewSel] = useState(readView)
+  const [sItem, setItem] = useState(null)   // benda ruangan yang sedang dibuka
+  const vTrackUrl = useRef('')
   const vScr = useRef(null)
   const vAudio = useRef(null)
   const vScrollTimer = useRef(null)
@@ -89,6 +100,37 @@ export default function InvitationPage() {
 
   const vCfg = vInv.Config
   const aCover = coverSlides(vCfg)
+  const sView = vCfg.RoomMode ? sViewSel : 'CLASSIC'   // admin mematikan Mode Interaktif -> selalu versi biasa
+  const trackFor = (s) => (s === 'ROOM' ? vInv.RoomMusic || vInv.Music : vInv.Music)
+  // Putar lagu milik mode; lagu sama -> tidak diulang dari awal
+  const playTrack = (vT, bGo) => {
+    if (!vT?.Url) {
+      vAudio.current?.pause()
+      vAudio.current = null
+      vTrackUrl.current = ''
+      setPlay(false)
+      return
+    }
+    if (vTrackUrl.current !== vT.Url) {
+      vAudio.current?.pause()
+      vAudio.current = new Audio(vT.Url)
+      applyRange(vAudio.current, vT.StartSec, vT.EndSec)   // bagian lagu pilihan admin
+      vTrackUrl.current = vT.Url
+    }
+    vAudio.current.volume = Math.min(1, Math.max(0.05, (vCfg.MusicVol ?? 60) / 100))
+    if (bGo) vAudio.current.play().then(() => setPlay(true)).catch(() => setPlay(false))
+  }
+  const switchView = (s, bGo = bPlay) => {
+    setViewSel(s)
+    setItem(null)
+    try { localStorage.setItem(sVIEW_KEY, s) } catch { /* mode privat */ }
+    vScr.current?.scrollTo(0, 0)
+    playTrack(trackFor(vCfg.RoomMode ? s : 'CLASSIC'), bGo)
+  }
+  const openItem = (sId) => {
+    setItem(sId)
+    vScr.current?.scrollTo(0, 0)
+  }
 
   const toggleMusic = () => {
     if (!vAudio.current) return
@@ -107,18 +149,12 @@ export default function InvitationPage() {
       /* abaikan */
     }
   }
-  const onOpen = () => {
-    if (vInv.Music?.Url) {
-      if (!vAudio.current) {
-        vAudio.current = new Audio(vInv.Music.Url)
-        applyRange(vAudio.current, vInv.Music.StartSec, vInv.Music.EndSec)   // bagian lagu pilihan admin
-      }
-      vAudio.current.volume = Math.min(1, Math.max(0.05, (vCfg.MusicVol ?? 60) / 100))
-      vAudio.current.play().then(() => setPlay(true)).catch(() => setPlay(false))
-    }
-    vScr.current?.scrollTo(0, 0)
+  const onOpen = (sMode = 'CLASSIC') => {
+    switchView(sMode, true)
     setOpen(true)
   }
+  const bRoom = bOpen && sView === 'ROOM'
+  const bRoomBare = bRoom && !sItem   // ruangan tanpa jendela: bingkai HP & tombolnya disembunyikan
   const onScroll = () => {
     if (!bScrolling) setScrolling(true)
     clearTimeout(vScrollTimer.current)
@@ -135,7 +171,15 @@ export default function InvitationPage() {
 
         {bPreview && <div className="absolute left-1/2 top-3 z-[46] -translate-x-1/2 rounded-full border border-white/15 bg-blue-600/90 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xl">Pratinjau admin · {vInv.Guest.FullName}</div>}
 
-        <main className={`relative z-10 flex h-full items-center justify-center px-3 ${bPreview ? 'pt-12' : ''}`}>
+        {bRoom && (
+          <Suspense fallback={<div className="absolute inset-0 z-[15] grid place-items-center bg-[#102e54] text-xs text-sky-200">Menyiapkan ruangan…</div>}>
+            <RoomMode onPick={(s) => (s ? openItem(s) : setItem(null))} onClassic={() => switchView('CLASSIC')} bDim={!!sItem}
+              vMusic={{ bHas: !!trackFor('ROOM')?.Url, bPlay, onToggle: toggleMusic }} />
+          </Suspense>
+        )}
+
+        <main onClick={bRoom && sItem ? (e) => e.target === e.currentTarget && setItem(null) : undefined}
+          className={`relative flex h-full items-center justify-center px-3 ${bRoom ? 'z-20' : 'z-10'} ${bRoomBare ? 'invisible' : ''} ${bPreview ? 'pt-12' : ''}`}>
           <div id="phone-frame" className={bFull
             ? 'fixed inset-0 z-[45] flex flex-col overflow-hidden bg-slate-950 pt-[env(safe-area-inset-top)]'
             : 'frame-h relative flex w-full max-w-[348px] flex-col overflow-hidden rounded-[42px] border-8 border-slate-800/90 bg-slate-900/40 shadow-[0_0_0_1.5px_rgba(148,163,184,.35),0_28px_70px_rgba(0,0,0,.72),0_0_55px_rgba(56,189,248,.2)] backdrop-blur-xl'}>
@@ -144,7 +188,7 @@ export default function InvitationPage() {
 
             <div id="phone-screen" ref={vScr} onScroll={onScroll} className={`phone-scr relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-smooth text-white ${bFull ? '' : 'scroll-pt-9'}`}>
               {vCfg.Archived && <div className="bg-sky-500/20 px-4 pb-2.5 pt-10 text-center text-xs font-medium text-sky-100 backdrop-blur">Acara telah berlangsung. Terima kasih atas doa dan kehadirannya.</div>}
-              {bOpen && (
+              {bOpen && sView === 'CLASSIC' && (
                 <>
                   <InvitationTop />
                   <InvitationBottom />
@@ -154,13 +198,15 @@ export default function InvitationPage() {
                   </nav>
                 </>
               )}
+              {bRoom && sItem && <Suspense fallback={null}><RoomPanel sId={sItem} onClose={() => setItem(null)} /></Suspense>}
             </div>
 
             {/* Sampul menutupi layar; saat dibuka bergeser naik dan memudar */}
-            <div className={`absolute inset-0 z-40 ${vCtx.bAnim ? 'cover-ov' : ''} ${bOpen ? (vCtx.bAnim ? 'opened' : 'hidden') : ''}`}><Cover aSlides={aCover} onOpen={onOpen} /></div>
+            <div className={`absolute inset-0 z-40 ${vCtx.bAnim ? 'cover-ov' : ''} ${bOpen ? (vCtx.bAnim ? 'opened' : 'hidden') : ''}`}><Cover aSlides={aCover} onOpen={onOpen} bRoom={!!vCfg.RoomMode} sLast={sViewSel} /></div>
 
-            <div className={`absolute right-3 z-[41] flex flex-col gap-1.5 transition-opacity duration-300 ${bOpen ? 'bottom-16' : bFull ? 'top-4' : 'top-10'} ${bScrolling ? 'pointer-events-none opacity-20' : 'opacity-100'}`}>
-              {bOpen && vInv.Music?.Url && <button onClick={toggleMusic} aria-label={bPlay ? 'Jeda musik' : 'Putar musik'} title="Putar / jeda musik" className={`grid h-9 w-9 place-items-center rounded-full border border-white/25 text-white shadow-lg backdrop-blur-md transition hover:bg-blue-600 ${bPlay ? 'spin-disc bg-blue-600' : 'bg-slate-950/75'}`}>{bPlay ? <Music size={15} /> : <VolumeX size={15} />}</button>}
+            <div className={`absolute right-3 z-[41] flex flex-col gap-1.5 transition-opacity duration-300 ${bOpen ? (bRoom ? 'bottom-4' : 'bottom-16') : bFull ? 'top-4' : 'top-10'} ${bScrolling ? 'pointer-events-none opacity-20' : 'opacity-100'}`}>
+              {bOpen && trackFor(sView)?.Url && <button onClick={toggleMusic} aria-label={bPlay ? 'Jeda musik' : 'Putar musik'} title="Putar / jeda musik" className={`grid h-9 w-9 place-items-center rounded-full border border-white/25 text-white shadow-lg backdrop-blur-md transition hover:bg-blue-600 ${bPlay ? 'spin-disc bg-blue-600' : 'bg-slate-950/75'}`}>{bPlay ? <Music size={15} /> : <VolumeX size={15} />}</button>}
+              {bOpen && vCfg.RoomMode && sView === 'CLASSIC' && <button onClick={() => switchView('ROOM')} aria-label="Mode interaktif" title="Mode interaktif (ruangan)" className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-white shadow-lg backdrop-blur-md transition hover:bg-blue-600"><Sparkles size={15} /></button>}
               <button onClick={toggleFull} aria-label={bFull ? 'Keluar layar penuh' : 'Layar penuh'} title={bFull ? 'Keluar layar penuh' : 'Layar penuh'} className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-white shadow-lg backdrop-blur-md transition hover:bg-blue-600">{bFull ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
             </div>
           </div>

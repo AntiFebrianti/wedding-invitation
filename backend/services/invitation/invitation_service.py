@@ -26,6 +26,7 @@ aPUBLIC_CONFIG = [
     ("mapsUrl", "VMAPSURL", "s"), ("liveUrl", "VLIVEURL", "s"),
     ("coverUrls", "ACOVERURLS", "a"), ("bgUrls", "ABGURLS", "a"), ("musicVol", "NMUSICVOL", "i"),
     ("animMode", "VANIMMODE", "s"), ("glassMode", "VGLASSMODE", "s"), ("archived", "BARCHIVED", "b"),
+    ("roomMode", "BROOMMODE", "b"),
 ]
 
 
@@ -84,6 +85,16 @@ def _public_wishes(vDb) -> list[dict]:
             for v in list_wishes(vDb, False)]
 
 
+def _music(vDb, iMusicId) -> dict | None:
+    """Lagu aktif + bagian yang diputar; None bila belum dipilih / file kosong."""
+    if not iMusicId:
+        return None
+    vDoc = vDb[col("MSTMUSICS")].find_one({"IMUSICID": iMusicId, "BACTIVE": "Y"})
+    if not vDoc or not vDoc.get("VAUDIOURL"):
+        return None
+    return {"Title": vDoc.get("VTITLE", ""), "Url": vDoc["VAUDIOURL"], "StartSec": vDoc.get("NSTARTSEC") or 0, "EndSec": vDoc.get("NENDSEC")}
+
+
 def get_invitation(vDb, sToken: str, bPreview: bool, sRespKey: str = "") -> dict:
     vGuest = _find_guest(vDb, sToken)
     if not bPreview and not vGuest.get("DINVOPEN"):
@@ -91,12 +102,6 @@ def get_invitation(vDb, sToken: str, bPreview: bool, sRespKey: str = "") -> dict
 
     vCfg = load_config(vDb)
     bMuslim = vGuest.get("VRELIGION", "MUSLIM") == "MUSLIM"
-    vMusic = None
-    if vCfg.get("IMUSICID"):
-        vDoc = vDb[col("MSTMUSICS")].find_one({"IMUSICID": vCfg["IMUSICID"], "BACTIVE": "Y"})
-        if vDoc and vDoc.get("VAUDIOURL"):
-            vMusic = {"Title": vDoc.get("VTITLE", ""), "Url": vDoc["VAUDIOURL"],
-                      "StartSec": vDoc.get("NSTARTSEC") or 0, "EndSec": vDoc.get("NENDSEC")}
 
     return {
         "Guest": _guest_public(vDb, vGuest, sRespKey),
@@ -105,7 +110,8 @@ def get_invitation(vDb, sToken: str, bPreview: bool, sRespKey: str = "") -> dict
         "Verse": _verse(vCfg) if bMuslim else None,
         "Quote": None if bMuslim else _quote(vCfg),
         "Hadith": _hadith(vCfg) if bMuslim else None,
-        "Music": vMusic,
+        "Music": _music(vDb, vCfg.get("IMUSICID")),
+        "RoomMusic": _music(vDb, vCfg.get("IROOMMUSICID")) if vCfg.get("BROOMMODE") == "Y" else None,
         "Stories": stories_out(vDb),
         "Photos": photos_out(vDb),
         "Gifts": {"Accounts": accounts_out(vDb), "Addresses": addresses_out(vDb)},

@@ -3,12 +3,17 @@
 // Layar pendek (HP kecil / posisi miring): logo & catatan disembunyikan, jarak dirapatkan,
 // dan isi bisa di-scroll sehingga tombol Buka Undangan tidak pernah terpotong.
 // =========================
-import { Mail } from 'lucide-react'
+import { Mail, Sparkles } from 'lucide-react'
 import { dateText } from '../../shared/format.js'
 import { MonogramMark } from '../../shared/ui.jsx'
 import { Slideshow, useInv } from './motion.jsx'
 
-export default function Cover({ aSlides, onOpen }) {
+const sBTN = 'flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold uppercase tracking-wider shadow-xl backdrop-blur-md transition active:scale-95'
+const sBTN_1 = 'bg-white/90 text-slate-950 hover:bg-white'
+const sBTN_2 = 'border border-white/40 bg-blue-600/45 text-white hover:bg-blue-600/70'
+
+// onOpen('CLASSIC' | 'ROOM'). bRoom: admin mengaktifkan Mode Interaktif; sLast: mode terakhir tamu (tombolnya ditonjolkan)
+export default function Cover({ aSlides, onOpen, bRoom = false, sLast = 'CLASSIC' }) {
   const { vInv } = useInv()
   const { Guest: g, Couples: c, Config: vCfg } = vInv
   return (
@@ -29,10 +34,16 @@ export default function Cover({ aSlides, onOpen }) {
           <h2 className="text-base font-bold leading-snug">{g.FullName}</h2>
           <p className="mt-1.5 text-[10px] text-slate-400 [@media(max-height:480px)]:hidden">Mohon maaf bila ada kesalahan penulisan nama atau gelar.</p>
         </div>
-        <button onClick={onOpen} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/90 px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-950 shadow-xl backdrop-blur-md transition hover:bg-white active:scale-95">
+        <button onClick={() => onOpen('CLASSIC')} className={`${sBTN} ${bRoom && sLast === 'ROOM' ? sBTN_2 : sBTN_1}`}>
           <Mail size={15} />
           <span>Buka Undangan</span>
         </button>
+        {bRoom && (
+          <button onClick={() => onOpen('ROOM')} className={`${sBTN} ${sLast === 'ROOM' ? sBTN_1 : sBTN_2}`}>
+            <Sparkles size={15} />
+            <span>Mode Interaktif</span>
+          </button>
+        )}
       </div>
       </div>
     </section>

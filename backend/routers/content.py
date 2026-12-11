@@ -43,6 +43,8 @@ class ConfigIn(BaseModel):
     animMode: str | None = Field(default=None, max_length=4)
     glassMode: str | None = Field(default=None, max_length=5)
     archived: bool | None = None
+    roomMode: bool | None = None
+    roomMusicId: int | None = None
     asmSingle: int | None = Field(default=None, ge=0, le=20)
     asmPartner: int | None = Field(default=None, ge=0, le=20)
     asmFamily: int | None = Field(default=None, ge=0, le=20)

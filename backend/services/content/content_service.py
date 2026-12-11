@@ -31,6 +31,8 @@ aCONFIG_FIELDS = [
     ("musicId", "IMUSICID", "i"), ("musicVol", "NMUSICVOL", "i"),
     ("waTpl", "VWATPL", "s"), ("animMode", "VANIMMODE", "s"), ("glassMode", "VGLASSMODE", "s"),
     ("archived", "BARCHIVED", "b"),
+    ("roomMode", "BROOMMODE", "b"),   # Mode Interaktif (ruangan Betawi) sebagai pilihan tamu
+    ("roomMusicId", "IROOMMUSICID", "i"),   # musik khusus Mode Interaktif; kosong/0 = sama dengan versi biasa
     # Asumsi jumlah orang untuk tamu yang belum konfirmasi (rekap catering)
     ("asmSingle", "NASMSINGLE", "i"), ("asmPartner", "NASMPARTNER", "i"), ("asmFamily", "NASMFAMILY", "i"), ("asmGroup", "NASMGROUP", "i"),
     ("souvRsv", "NSOUVRSV", "i"),   # cadangan souvenir (%)
@@ -54,7 +56,7 @@ def default_config() -> dict:
         "VQUOTEKEY": "q1", "VQUOTETXT": "", "BHADITHON": "Y", "VHADITHKEY": "h1",
         "VHADITHARB": "", "VHADITHART": "", "VHADITHREF": "",
         "ACOVERURLS": [], "ABGURLS": [], "IMUSICID": None, "NMUSICVOL": 60,
-        "VWATPL": dft.sDEFAULT_TEMPLATE, "VANIMMODE": "SOFT", "VGLASSMODE": "BLUR", "BARCHIVED": "N",
+        "VWATPL": dft.sDEFAULT_TEMPLATE, "VANIMMODE": "SOFT", "VGLASSMODE": "BLUR", "BARCHIVED": "N", "BROOMMODE": "N", "IROOMMUSICID": None,
         "NASMSINGLE": 1, "NASMPARTNER": 2, "NASMFAMILY": 4, "NASMGROUP": 50, "NSOUVRSV": 10, "VPOSTERPHOTO": "",
     }
 
@@ -99,8 +101,9 @@ def update_config(vDb, vUser: dict, vBody: dict) -> dict:
             raise bad(f"Asumsi / cadangan harus 0-{nMax}")
     if "NMUSICVOL" in vSet:
         vSet["NMUSICVOL"] = max(0, min(100, vSet["NMUSICVOL"] or 0))
-    if vSet.get("IMUSICID") and not vDb[col("MSTMUSICS")].find_one({"IMUSICID": vSet["IMUSICID"], "BACTIVE": "Y"}):
-        raise not_found("Musik")
+    for sKey in ("IMUSICID", "IROOMMUSICID"):
+        if vSet.get(sKey) and not vDb[col("MSTMUSICS")].find_one({"IMUSICID": vSet[sKey], "BACTIVE": "Y"}):
+            raise not_found("Musik")
     for sKey in ("VAKADSTART", "VAKADEND", "VRESEPSTART", "VRESEPEND"):
         if sKey in vSet and vSet[sKey] and not _is_hhmm(vSet[sKey]):
             raise bad("Jam harus berformat HH:MM")

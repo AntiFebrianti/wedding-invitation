@@ -58,13 +58,14 @@ function Person({ p, sSide }) {
   )
 }
 
-export default function InvitationTop() {
+// Hero + ayat (Muslim) / kutipan
+export function Opening() {
   const { vInv } = useInv()
-  const { Guest: g, Couples: c, Config: vCfg, Verse: vVerse, Quote: sQuote } = vInv
-  const bMuslim = g.Religion === 'MUSLIM'
-  const sNames = `${c.BRIDE.NickName} & ${c.GROOM.NickName}`
-  const sCal = calUrl(vCfg, `Pernikahan ${sNames}`)
-
+  const g = vInv.Guest
+  const c = vInv.Couples
+  const vCfg = vInv.Config
+  const bMuslim = vInv.Guest.Religion === 'MUSLIM'
+  const { Verse: vVerse, Quote: sQuote } = vInv
   return (
     <>
       <header id="sec-home" data-bg="0" className="relative flex h-[420px] flex-col justify-end overflow-hidden border-b border-white/10 p-5 text-center">
@@ -96,7 +97,17 @@ export default function InvitationTop() {
           )}
         </Reveal>
       </section>
+    </>
+  )
+}
 
+// Mempelai (dipakai juga oleh Mode Interaktif)
+export function CoupleSec() {
+  const { vInv } = useInv()
+  const c = vInv.Couples
+  const bMuslim = vInv.Guest.Religion === 'MUSLIM'
+  return (
+    <>
       <section id="sec-couple" data-bg="1" className="g-sec-l px-5 py-8">
         <Reveal className="mb-5 text-center">
           <Eye>Mempelai</Eye>
@@ -111,7 +122,19 @@ export default function InvitationTop() {
         </div>
         <Reveal nY={24}><Person p={c.GROOM} sSide="GROOM" /></Reveal>
       </section>
+    </>
+  )
+}
 
+// Save the Date: hitung mundur, akad & resepsi, lokasi
+export function EventSec() {
+  const { vInv } = useInv()
+  const g = vInv.Guest
+  const c = vInv.Couples
+  const vCfg = vInv.Config
+  const sCal = calUrl(vCfg, `Pernikahan ${c.BRIDE.NickName} & ${c.GROOM.NickName}`)
+  return (
+    <>
       <section id="sec-event" data-bg="2" className="g-sec px-5 py-8">
         <Reveal className="text-center">
           <Eye>Save The Date</Eye>
@@ -147,7 +170,16 @@ export default function InvitationTop() {
           </div></Reveal>
         </div>
       </section>
+    </>
+  )
+}
 
+// Live streaming
+export function LiveSec() {
+  const { vInv } = useInv()
+  const vCfg = vInv.Config
+  return (
+    <>
       <section data-bg="2" className="g-sec-l px-5 py-6">
         <Reveal><div className="g-card-d flex items-center justify-between gap-2.5 rounded-2xl p-3.5">
           <div>
@@ -157,6 +189,17 @@ export default function InvitationTop() {
           {safeHref(vCfg.LiveUrl) && <a href={safeHref(vCfg.LiveUrl)} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-blue-600/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Tonton</a>}
         </div></Reveal>
       </section>
+    </>
+  )
+}
+
+export default function InvitationTop() {
+  return (
+    <>
+      <Opening />
+      <CoupleSec />
+      <EventSec />
+      <LiveSec />
     </>
   )
 }
