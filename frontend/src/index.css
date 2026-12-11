@@ -209,32 +209,85 @@ input, select, textarea { font-size: 16px; }
 @keyframes ra-foto-l { 0%, 30%, 100% { transform: none; filter: none; } 8%, 20% { transform: translateY(-4%) rotate(-4deg) scale(1.05); filter: drop-shadow(0 0 6px rgba(253,224,71,.8)); } 80%, 88% { transform: rotate(-5deg) translateX(-4%); } }
 @keyframes ra-foto-m { 0%, 30%, 63%, 100% { transform: none; filter: none; } 40%, 52% { transform: translateY(-6%) scale(1.07); filter: drop-shadow(0 0 7px rgba(253,224,71,.85)); } 80%, 88% { transform: translateY(-3%); } }
 @keyframes ra-foto-r { 0%, 63%, 100% { transform: none; filter: none; } 70%, 76% { transform: translateY(-4%) rotate(4deg) scale(1.05); filter: drop-shadow(0 0 6px rgba(253,224,71,.8)); } 80%, 88% { transform: rotate(5deg) translateX(4%); } }
-.ra-kado { transform-origin: 50% 100%; animation: ra-kado 5s ease-in-out infinite; }
-@keyframes ra-kado {
-  0%, 40%, 100% { transform: none; }
-  8% { transform: scale(1.04, .94); }
-  16% { transform: translateY(-5%) scale(.97, 1.05); }
-  24% { transform: scale(1.02, .97); }
-  30% { transform: none; }
+/* jendela 12 dtk: terbuka (0-30%) -> daun menutup (31-42%) -> tertutup -> membuka (70-82%) -> terbuka */
+.ra-win-a { animation: ra-win-a 12s linear infinite; }
+@keyframes ra-win-a { 0%, 30% { opacity: 1; } 30.5%, 82.5% { opacity: 0; } 83%, 100% { opacity: 1; } }
+.ra-win-b { opacity: 0; animation: ra-win-b 12s linear infinite; }
+@keyframes ra-win-b {
+  0%, 3.9%, 8%, 11.9%, 16%, 19.9%, 24%, 86.9%, 91%, 94.9%, 99%, 100% { opacity: 0; }
+  4%, 7.9%, 12%, 15.9%, 20%, 23.9%, 87%, 90.9%, 95%, 98.9% { opacity: 1; }
 }
-.ra-confetti { width: .6em; height: .9em; border-radius: 2px; opacity: 0; animation: ra-confetti 5s ease-out infinite; }
+.ra-shut-l, .ra-shut-r, .ra-door-l, .ra-door-r { backface-visibility: hidden; animation: 12s ease-in-out infinite; }
+.ra-shut-l { transform-origin: 100% 50%; animation-name: ra-shut-l; }
+.ra-shut-r { transform-origin: 0 50%; animation-name: ra-shut-r; }
+@keyframes ra-shut-l { 0%, 31% { transform: perspective(700px) rotateY(0); opacity: 1; } 36%, 77% { transform: perspective(700px) rotateY(88deg); opacity: 0; } 82%, 100% { transform: perspective(700px) rotateY(0); opacity: 1; } }
+@keyframes ra-shut-r { 0%, 31% { transform: perspective(700px) rotateY(0); opacity: 1; } 36%, 77% { transform: perspective(700px) rotateY(-88deg); opacity: 0; } 82%, 100% { transform: perspective(700px) rotateY(0); opacity: 1; } }
+.ra-door-l { transform-origin: 0 50%; animation-name: ra-door-l; }
+.ra-door-r { transform-origin: 100% 50%; animation-name: ra-door-r; }
+@keyframes ra-door-l { 0%, 35.9% { transform: perspective(700px) rotateY(-88deg); opacity: 0; } 36% { transform: perspective(700px) rotateY(-88deg); opacity: 1; } 42%, 70% { transform: perspective(700px) rotateY(0); opacity: 1; } 76% { transform: perspective(700px) rotateY(-88deg); opacity: 1; } 76.1%, 100% { transform: perspective(700px) rotateY(-88deg); opacity: 0; } }
+@keyframes ra-door-r { 0%, 35.9% { transform: perspective(700px) rotateY(88deg); opacity: 0; } 36% { transform: perspective(700px) rotateY(88deg); opacity: 1; } 42%, 70% { transform: perspective(700px) rotateY(0); opacity: 1; } 76% { transform: perspective(700px) rotateY(88deg); opacity: 1; } 76.1%, 100% { transform: perspective(700px) rotateY(88deg); opacity: 0; } }
+/* pintu 10 dtk: tertutup -> terbuka (25-33%) -> lorong bercahaya -> menutup (68-76%) */
+.ra-daun-l, .ra-daun-r { backface-visibility: hidden; animation: 10s ease-in-out infinite; }
+.ra-daun-l { transform-origin: 0 50%; animation-name: ra-daun-l; }
+.ra-daun-r { transform-origin: 100% 50%; animation-name: ra-daun-r; }
+@keyframes ra-daun-l { 0%, 25% { transform: perspective(800px) rotateY(0); opacity: 1; } 33%, 68% { transform: perspective(800px) rotateY(-86deg); opacity: 0; } 76%, 100% { transform: perspective(800px) rotateY(0); opacity: 1; } }
+@keyframes ra-daun-r { 0%, 25% { transform: perspective(800px) rotateY(0); opacity: 1; } 33%, 68% { transform: perspective(800px) rotateY(86deg); opacity: 0; } 76%, 100% { transform: perspective(800px) rotateY(0); opacity: 1; } }
+.ra-transom { border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,120,.55), rgba(255,214,120,0)); mix-blend-mode: screen; animation: ra-transom 3.2s ease-in-out infinite; }
+@keyframes ra-transom { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+.ra-doorlight { background: radial-gradient(60% 55% at 50% 60%, rgba(255,210,130,.6), rgba(255,190,90,.18) 60%, rgba(255,190,90,0)); mix-blend-mode: screen; opacity: 0; animation: ra-doorlight 10s ease-in-out infinite; }
+@keyframes ra-doorlight { 0%, 27%, 74%, 100% { opacity: 0; } 35%, 62% { opacity: .6; } 48% { opacity: .75; } }
+/* kado 6 dtk: memantul -> terbuka + konfeti -> kembali */
+.ra-kado { transform-origin: 50% 100%; animation: ra-kado 6s ease-in-out infinite; }
+@keyframes ra-kado {
+  0%, 22%, 82%, 100% { transform: none; opacity: 1; }
+  6% { transform: scale(1.04, .94); }
+  13% { transform: translateY(-5%) scale(.97, 1.05); }
+  19% { transform: scale(1.02, .97); }
+  28% { transform: scale(1.06, .92); opacity: 1; }
+  31%, 76% { transform: none; opacity: 0; }
+}
+.ra-kado-buka { opacity: 0; transform-origin: 50% 90%; animation: ra-kado-buka 6s ease-out infinite; }
+@keyframes ra-kado-buka { 0%, 27% { opacity: 0; transform: scale(.96); } 31% { opacity: 1; transform: scale(1.03); } 35%, 74% { opacity: 1; transform: none; } 80%, 100% { opacity: 0; transform: none; } }
+.ra-confetti { width: .6em; height: .9em; border-radius: 2px; opacity: 0; animation: ra-confetti 6s ease-out infinite; }
 .ra-star { width: auto; height: auto; font-size: 1.5em; line-height: 1; text-shadow: 0 0 6px currentColor; }
 @keyframes ra-confetti {
-  0%, 14% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
-  18% { opacity: 1; }
-  42% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(200deg) scale(1); }
-  60%, 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 1.6em)) rotate(320deg) scale(.8); }
+  0%, 28% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
+  31% { opacity: 1; }
+  50% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(200deg) scale(1); }
+  66%, 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 1.6em)) rotate(320deg) scale(.8); }
 }
-.ra-buaya { transform-origin: 50% 100%; animation: ra-breath 3.4s ease-in-out infinite; }
+/* buaya 9 dtk: melek -> kedip (15%) -> menguap (28-44%) -> tidur (47-94%) -> bangun */
+.ra-buaya { transform-origin: 50% 100%; animation: ra-breath 3s ease-in-out infinite; }
 @keyframes ra-breath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.035); } }
+.ra-buaya-merem { opacity: 0; animation: ra-breath 3s ease-in-out infinite, ra-merem 9s linear infinite; }
+@keyframes ra-merem { 0%, 14.9%, 17.1%, 46.9%, 94.1%, 100% { opacity: 0; } 15%, 17%, 47%, 94% { opacity: 1; } }
+.ra-buaya-nguap { opacity: 0; animation: ra-breath 3s ease-in-out infinite, ra-nguap 9s ease-in-out infinite; }
+@keyframes ra-nguap { 0%, 27%, 45%, 100% { opacity: 0; } 29%, 43% { opacity: 1; } }
+.ra-zzz-wrap { opacity: 0; animation: ra-zzz-wrap 9s linear infinite; }
+@keyframes ra-zzz-wrap { 0%, 49%, 93%, 100% { opacity: 0; } 51%, 91% { opacity: 1; } }
 .ra-zzz { opacity: 0; animation: ra-zzz 2.7s ease-out infinite; text-shadow: 0 0 6px rgba(56,189,248,.9); }
 @keyframes ra-zzz { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: .95; } 100% { opacity: 0; transform: translate(1.6em, -2.6em); } }
-.ra-surat { transform-origin: 90% 60%; animation: ra-surat 3.6s ease-in-out infinite; }
-@keyframes ra-surat { 0%, 60%, 100% { transform: none; } 15% { transform: translate(-6%, 4%) rotate(-5deg); } 30% { transform: translate(-3%, 2%) rotate(3deg); } 45% { transform: translate(-6%, 5%) rotate(-3deg); } }
+/* kotak pos 7 dtk: tertutup -> terbuka, amplop keluar & bergoyang -> amplop masuk -> tertutup */
+.ra-pos-tutup { animation: ra-pos-tutup 7s ease-in-out infinite; }
+@keyframes ra-pos-tutup { 0%, 25% { opacity: 1; } 28%, 72% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.ra-surat { transform-origin: 90% 60%; opacity: 0; animation: ra-surat 7s ease-in-out infinite; }
+@keyframes ra-surat {
+  0%, 24% { opacity: 0; transform: translate(35%, -25%) scale(.45); }
+  26% { opacity: 1; }
+  31% { opacity: 1; transform: none; }
+  42% { transform: translate(-6%, 4%) rotate(-5deg); }
+  50% { transform: translate(-3%, 2%) rotate(3deg); }
+  58% { transform: translate(-6%, 5%) rotate(-3deg); }
+  64% { opacity: 1; transform: none; }
+  72% { opacity: 1; }
+  74%, 100% { opacity: 0; transform: translate(35%, -25%) scale(.45); }
+}
 .ra-twinkle { font-size: 1.1em; opacity: 0; animation: ra-twinkle 2.8s ease-in-out infinite; text-shadow: 0 0 6px rgba(253,224,71,.9); }
 @keyframes ra-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
 @media (prefers-reduced-motion: reduce) {
   .room-ring, .room-label, .room-win, .room-wish { animation: none; }
-  .ra, .ra-confetti, .ra-zzz, .ra-twinkle { animation: none !important; }
-  .ra-confetti, .ra-zzz, .ra-twinkle { display: none; }
+  .ra, .ra-confetti, .ra-zzz, .ra-zzz-wrap, .ra-twinkle, .ra-transom, .ra-doorlight { animation: none !important; }
+  .ra-pos-tutup { opacity: 0; }
+  .ra-confetti, .ra-zzz-wrap, .ra-twinkle, .ra-win-b, .ra-buaya-merem, .ra-buaya-nguap, .ra-kado-buka, .ra-door-l, .ra-door-r, .ra-doorlight { display: none; }
+  .ra-surat { opacity: 1; }
 }

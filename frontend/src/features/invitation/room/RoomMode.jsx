@@ -82,17 +82,17 @@ export default function RoomMode({ onPick, onClassic, bDim, vMusic }) {
           </button>
         ))}
 
-        {/* bawah: petunjuk, ucapan bergantian, tombol tulis ucapan */}
-        {bHint && (
-          <div className="pointer-events-none absolute left-1/2 top-[81.5%] flex -translate-x-1/2 items-center gap-[0.4em] whitespace-nowrap rounded-full border border-sky-200/60 bg-sky-400/90 px-[1em] py-[0.35em] text-[1.05em] font-semibold text-slate-950 shadow-lg">
-            <Sparkles size="1.1em" />Ketuk benda yang bercahaya
-          </div>
-        )}
-        <div className="absolute inset-x-[8%] top-[86%] flex flex-col items-center gap-[0.6em]">
+        {/* bawah (ditambatkan ke dasar gambar, tumbuh ke atas): petunjuk, ucapan bergantian, tombol tulis ucapan */}
+        <div className="absolute inset-x-[8%] bottom-[3%] flex flex-col items-center gap-[0.6em]">
+          {bHint && (
+            <div className="pointer-events-none flex items-center gap-[0.4em] whitespace-nowrap rounded-full border border-sky-200/60 bg-sky-400/90 px-[1em] py-[0.35em] text-[1.05em] font-semibold text-slate-950 shadow-lg">
+              <Sparkles size="1.1em" />Ketuk benda yang bercahaya
+            </div>
+          )}
           {vWishNow && (
             <button key={vWishNow.WishId + '-' + nWish} onClick={(e) => { e.stopPropagation(); pick('rsvp') }} className="room-wish w-full rounded-[1em] border border-sky-300/30 bg-[#0b2a5b]/85 px-[1em] py-[0.5em] text-left shadow-lg">
-              <span className="block text-[0.95em] font-bold text-sky-300">{vWishNow.Name}</span>
-              <span className="line-clamp-1 block text-[1.05em] leading-snug text-slate-100">{vWishNow.Text}</span>
+              <span className="block truncate text-[0.95em] font-bold text-sky-300">{vWishNow.Name}</span>
+              <span className="line-clamp-1 break-words text-[1.05em] leading-snug text-slate-100">{vWishNow.Text}</span>
             </button>
           )}
           <button onClick={(e) => { e.stopPropagation(); pick('rsvp') }} className="flex items-center gap-[0.4em] rounded-full border-[0.12em] border-amber-300/90 bg-blue-600 px-[1.2em] py-[0.45em] text-[1.1em] font-semibold shadow-lg hover:bg-blue-500">

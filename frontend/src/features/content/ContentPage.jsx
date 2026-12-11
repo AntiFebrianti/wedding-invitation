@@ -29,7 +29,7 @@ function EventCard({ vCfg, onSave, bBusy }) {
         <Field sLabel="Nama gedung / lokasi"><Input value={v.venueName} onChange={set('venueName')} maxLength={120} /></Field>
         <Field sLabel="Link Google Maps" sHint="Kosong = dicari otomatis dari nama & alamat"><Input value={v.mapsUrl} onChange={set('mapsUrl')} placeholder="https://maps.app.goo.gl/…" /></Field>
         <div className="sm:col-span-2"><Field sLabel="Alamat lengkap"><Textarea value={v.venueAddr} onChange={set('venueAddr')} maxLength={300} className="min-h-[70px]" /></Field></div>
-        <Field sLabel="Link live streaming (opsional)"><Input value={v.liveUrl} onChange={set('liveUrl')} placeholder="https://youtube.com/…" /></Field>
+        <Field sLabel="Link live streaming (opsional)" sHint="Kosongkan bila belum ada: bagian Live Streaming tidak ditampilkan di undangan."><Input value={v.liveUrl} onChange={set('liveUrl')} placeholder="https://youtube.com/…" /></Field>
         <Field sLabel="Domain undangan" sHint="Dipakai di link WA, mis. undangan.antiasep.my.id"><Input value={v.domain} onChange={set('domain')} placeholder="undangan.domainkalian.my.id" /></Field>
       </div>
     </Card>

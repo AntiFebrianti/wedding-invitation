@@ -174,19 +174,20 @@ export function EventSec() {
   )
 }
 
-// Live streaming
+// Live streaming: hanya tampil bila link sudah diisi admin (bisa untuk akad maupun resepsi)
 export function LiveSec() {
   const { vInv } = useInv()
-  const vCfg = vInv.Config
+  const sLive = safeHref(vInv.Config.LiveUrl)
+  if (!sLive) return null
   return (
     <>
       <section data-bg="2" className="g-sec-l px-5 py-6">
         <Reveal><div className="g-card-d flex items-center justify-between gap-2.5 rounded-2xl p-3.5">
           <div>
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sky-400"><Video size={12} />Live Streaming</span>
-            <p className="mt-0.5 text-xs text-slate-200">{vCfg.LiveUrl ? 'Saksikan prosesi akad nikah secara daring.' : 'Tautan siaran dibagikan menjelang acara.'}</p>
+            <p className="mt-0.5 text-xs text-slate-200">Saksikan momen bahagia kami secara daring.</p>
           </div>
-          {safeHref(vCfg.LiveUrl) && <a href={safeHref(vCfg.LiveUrl)} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-blue-600/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Tonton</a>}
+          <a href={sLive} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-blue-600/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Tonton</a>
         </div></Reveal>
       </section>
     </>
