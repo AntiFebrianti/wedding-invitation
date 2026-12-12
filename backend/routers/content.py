@@ -51,6 +51,10 @@ class ConfigIn(BaseModel):
     asmGroup: int | None = Field(default=None, ge=0, le=500)
     souvRsv: int | None = Field(default=None, ge=0, le=50)
     posterPhoto: str | None = Field(default=None, max_length=600)
+    albumUpload: bool | None = None
+    albumView: bool | None = None
+    albumKelUrl: str | None = Field(default=None, max_length=300)
+    albumTmnUrl: str | None = Field(default=None, max_length=300)
 
 
 class CoupleIn(BaseModel):

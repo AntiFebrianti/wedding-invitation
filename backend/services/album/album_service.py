@@ -1,0 +1,142 @@
+# =========================
+# LAYANAN ALBUM TAMU (MYWUDINV010): foto dari HP tamu saat acara, dibagi folder KELUARGA / TEMAN
+# - Tamu dari link undangan: folder otomatis dari kategori tamu (nama kategori berisi "keluarga" -> KELUARGA, lainnya TEMAN)
+# - Tamu dari QR meja (tanpa token): memilih folder sendiri
+# - Unggah dibuka/ditutup admin (BALBUMUP); album bisa dilihat di aplikasi bila BALBUMVIEW = Y
+# - Foto disembunyikan admin tidak tampil; hapus permanen hanya untuk foto yang sudah disembunyikan
+# =========================
+import re
+
+from core.audit import write_audit
+from core.database import col
+from core.errors import AppError, bad, not_found
+from core.media import album_folder, destroy_image, image_url, sALBUM_FORMATS, sign_album, verify_upload
+from core.sequence import next_seq
+from core.timeutil import iso, now_utc
+from services.content.content_service import couples_out, load_config
+from services.guest.guest_service import full_name
+
+aGROUPS = ("KELUARGA", "TEMAN")
+nPAGE = 60
+rPUBLIC_ID = re.compile(r"^[A-Za-z0-9_\-/]{1,200}$")
+
+
+def album_config(vCfg: dict) -> dict:
+    return {"Upload": vCfg.get("BALBUMUP") == "Y", "View": vCfg.get("BALBUMVIEW") == "Y",
+            "Urls": {"KELUARGA": vCfg.get("VALBUMKELURL", ""), "TEMAN": vCfg.get("VALBUMTMNURL", "")}}
+
+
+def group_of_guest(vDb, vGuest: dict) -> str:
+    vCat = vDb[col("MSTCATEGRS")].find_one({"ICATID": vGuest.get("ICATID")}) or {}
+    return "KELUARGA" if "keluarga" in str(vCat.get("VCATNM", "")).lower() else "TEMAN"
+
+
+def _guest(vDb, sToken: str) -> dict | None:
+    sToken = (sToken or "").strip().lower()
+    if not sToken or len(sToken) > 20:
+        return None
+    return vDb[col("MSTGUESTS")].find_one({"VTOKEN": sToken, "BACTIVE": "Y"})
+
+
+def _check_group(sGroup: str) -> str:
+    sGroup = (sGroup or "").upper()
+    if sGroup not in aGROUPS:
+        raise bad("Pilih folder Keluarga atau Teman")
+    return sGroup
+
+
+def photo_res(v: dict, bAdmin: bool = False) -> dict:
+    vOut = {"PhotoId": v["IGPHOTOID"], "Group": v["VGROUP"], "Url": v["VURL"], "Width": v.get("IWIDTH"),
+            "Height": v.get("IHEIGHT"), "Name": v.get("VUPNAME", ""), "CreatedAt": iso(v.get("DCREATED"))}
+    if bAdmin:
+        vOut.update({"Hidden": v.get("BHIDDEN") == "Y", "GuestId": v.get("IGUESTID"), "Bytes": v.get("NBYTES") or 0})
+    return vOut
+
+
+# =========================
+# PUBLIK (tanpa login)
+# =========================
+def public_album(vDb, sToken: str, sGroup: str, iBefore: int | None) -> dict:
+    vCfg = load_config(vDb)
+    vAlbum = album_config(vCfg)
+    vGuest = _guest(vDb, sToken)
+    sMine = group_of_guest(vDb, vGuest) if vGuest else None
+    sGroup = (sGroup or "").upper() if (sGroup or "").upper() in aGROUPS else sMine
+    aPhotos, vCounts, bMore = [], {}, False
+    if vAlbum["View"]:
+        vBase = {"BHIDDEN": {"$ne": "Y"}}
+        vCounts = {g: vDb[col("TXNGPHOTOS")].count_documents({**vBase, "VGROUP": g}) for g in aGROUPS}
+        if sGroup:
+            vQuery = {**vBase, "VGROUP": sGroup, **({"IGPHOTOID": {"$lt": iBefore}} if iBefore else {})}
+            aDocs = list(vDb[col("TXNGPHOTOS")].find(vQuery).sort("IGPHOTOID", -1).limit(nPAGE + 1))
+            bMore = len(aDocs) > nPAGE
+            aPhotos = [photo_res(v) for v in aDocs[:nPAGE]]
+    vCouples = couples_out(vDb)
+    return {
+        "Album": vAlbum, "Hashtag": vCfg.get("VHASHTAG", ""),
+        "Couple": {"Bride": vCouples["BRIDE"].get("NickName", ""), "Groom": vCouples["GROOM"].get("NickName", "")},
+        "Guest": {"Name": full_name(vGuest), "Group": sMine} if vGuest else None,
+        "Group": sGroup, "Photos": aPhotos, "Counts": vCounts, "More": bMore,
+    }
+
+
+def _need_open(vDb) -> None:
+    if load_config(vDb).get("BALBUMUP") != "Y":
+        raise AppError(403, "Unggah foto belum dibuka / sudah ditutup")
+
+
+def sign(vDb, sGroup: str) -> dict:
+    _need_open(vDb)
+    return sign_album(_check_group(sGroup))
+
+
+def add_photo(vDb, vBody: dict) -> dict:
+    _need_open(vDb)
+    sGroup = _check_group(vBody.get("group"))
+    sPublicId, sVersion = str(vBody.get("publicId") or ""), str(vBody.get("version") or "")
+    sFormat = str(vBody.get("format") or "").lower()
+    if not rPUBLIC_ID.match(sPublicId) or not sPublicId.startswith(album_folder(sGroup) + "/") or not sVersion.isdigit():
+        raise bad("Data unggahan tidak valid")
+    if sFormat not in sALBUM_FORMATS.split(","):
+        raise bad("Hanya foto yang bisa diunggah")
+    if not verify_upload(sPublicId, sVersion, vBody.get("signature")):
+        raise bad("Unggahan tidak terverifikasi")
+    vOld = vDb[col("TXNGPHOTOS")].find_one({"VPUBID": sPublicId})
+    if vOld:
+        return photo_res(vOld)
+    vGuest = _guest(vDb, vBody.get("token"))
+    sName = full_name(vGuest) if vGuest else str(vBody.get("name") or "").strip()[:40]
+    vDoc = {"IGPHOTOID": next_seq(vDb, "SE_TXNGPHOTOS"), "VGROUP": sGroup, "VPUBID": sPublicId,
+            "VURL": image_url(sPublicId, sVersion, sFormat), "IWIDTH": int(vBody.get("width") or 0) or None,
+            "IHEIGHT": int(vBody.get("height") or 0) or None, "NBYTES": int(vBody.get("bytes") or 0),
+            "IGUESTID": vGuest["IGUESTID"] if vGuest else None, "VUPNAME": sName, "BHIDDEN": "N", "DCREATED": now_utc()}
+    vDb[col("TXNGPHOTOS")].insert_one(vDoc)
+    return photo_res(vDoc)
+
+
+# =========================
+# ADMIN
+# =========================
+def admin_album(vDb) -> dict:
+    vCfg = load_config(vDb)
+    aDocs = vDb[col("TXNGPHOTOS")].find({}).sort("IGPHOTOID", -1)
+    return {"Album": album_config(vCfg), "Domain": vCfg.get("VDOMAIN", ""), "Photos": [photo_res(v, True) for v in aDocs]}
+
+
+def set_hidden(vDb, vUser: dict, iPhotoId: int, bHidden: bool) -> dict:
+    if not vDb[col("TXNGPHOTOS")].update_one({"IGPHOTOID": iPhotoId}, {"$set": {"BHIDDEN": "Y" if bHidden else "N"}}).matched_count:
+        raise not_found("Foto")
+    write_audit(vDb, vUser["IUSERID"], "HIDE" if bHidden else "SHOW", "TXNGPHOTOS", iPhotoId)
+    return admin_album(vDb)
+
+
+def delete_photo(vDb, vUser: dict, iPhotoId: int) -> dict:
+    vDoc = vDb[col("TXNGPHOTOS")].find_one({"IGPHOTOID": iPhotoId})
+    if not vDoc:
+        raise not_found("Foto")
+    if vDoc.get("BHIDDEN") != "Y":
+        raise bad("Sembunyikan foto dulu sebelum dihapus permanen")
+    bCloud = destroy_image(vDoc["VPUBID"])
+    vDb[col("TXNGPHOTOS")].delete_one({"IGPHOTOID": iPhotoId})
+    write_audit(vDb, vUser["IUSERID"], "DELETE", "TXNGPHOTOS", iPhotoId, {"publicId": vDoc["VPUBID"], "cloud": bCloud})
+    return admin_album(vDb)

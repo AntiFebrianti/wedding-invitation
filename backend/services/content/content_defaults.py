@@ -106,4 +106,4 @@ aDEFAULT_MUSIC = [
     "Jodoh Pasti Bertemu",
 ]
 
-aDEFAULT_CATEGORIES = ["Keluarga", "Kantor", "Teman"]
+aDEFAULT_CATEGORIES = ["Keluarga", "Teman"]   # rekan kantor masuk "Teman" (album tamu dibagi Keluarga / Teman)

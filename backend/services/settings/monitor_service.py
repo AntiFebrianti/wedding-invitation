@@ -22,7 +22,7 @@ aSKIP_DB = ("admin", "local", "config")
 dINSTANCE_START = now_utc()   # dipakai untuk tahu instance Vercel baru menyala (cold start) atau sudah lama aktif
 
 vCOL_LABEL = {
-    "MSTGUESTS": "Tamu", "TXNGRSVPS": "Konfirmasi grup", "TXNWISHES": "Ucapan", "MSTPHOTOS": "Galeri",
+    "MSTGUESTS": "Tamu", "TXNGRSVPS": "Konfirmasi grup", "TXNWISHES": "Ucapan", "MSTPHOTOS": "Galeri", "TXNGPHOTOS": "Album tamu",
     "MSTSTORIES": "Kisah", "MSTMUSICS": "Musik", "MSTGIFTACCS": "Rekening", "MSTADDRS": "Alamat kado",
     "MSTCATEGRS": "Kategori", "MSTSENDERS": "Pengirim WA", "MSTCOUPLES": "Mempelai", "MSTCONFIGS": "Konfigurasi",
     "MSTUSERS": "Admin", "LOGAUDITS": "Log aktivitas", "MSTSEQS": "Nomor urut",

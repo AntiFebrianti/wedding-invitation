@@ -148,7 +148,7 @@ def _catering_sheet(vBook, vFmt: dict, vDb) -> None:
 
 
 aBACKUP_COLS = ["MSTCONFIGS", "MSTCOUPLES", "MSTCATEGRS", "MSTSENDERS", "MSTGUESTS", "TXNGRSVPS", "TXNWISHES", "MSTSTORIES",
-                "MSTPHOTOS", "MSTGIFTACCS", "MSTADDRS", "MSTMUSICS"]
+                "MSTPHOTOS", "MSTGIFTACCS", "MSTADDRS", "MSTMUSICS", "TXNGPHOTOS"]
 
 
 def backup_json(vDb) -> bytes:

@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from core.response import res
 from core.security import cookie_params, sCLIENT_HEADER, sCOOKIE_NAME
 from core.settings import get_settings
-from routers import auth, content, export, gifts, guests, health, invitation, overview, sending, settings, stories, wishes
+from routers import album, auth, content, export, gifts, guests, health, invitation, overview, sending, settings, stories, wishes
 
 # Log ke console (stdout) -> terlihat di Vercel Runtime Logs
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
@@ -96,7 +96,7 @@ def create_app() -> FastAPI:
     # =========================
     # ROUTERS
     # =========================
-    for vRouter in (health, auth, invitation, overview, guests, sending, content, stories, gifts, wishes, settings, export):
+    for vRouter in (health, auth, invitation, overview, guests, sending, content, stories, gifts, wishes, settings, export, album):
         vApp.include_router(vRouter.router)
     return vApp
 

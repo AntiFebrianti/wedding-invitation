@@ -53,3 +53,6 @@ Thumbs.db
 
 *.vcf
 .pyprojectx/
+
+# Arsip album tamu (foto tamu, jangan di-commit)
+backend/album_tamu/

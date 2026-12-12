@@ -1,6 +1,7 @@
 // =========================
 // ROUTING UTAMA
 // - /inv/:sToken      : undangan tamu (publik)
+// - /album[/:sToken]  : album foto tamu (unggah dari HP, publik)
 // - /admin/login      : login admin
 // - /admin/...        : dashboard admin (wajib login, dimuat terpisah: AdminApp.jsx)
 // - Gerbang admin     : perangkat yang belum didaftarkan (/admin#k=KUNCI) hanya melihat halaman biasa,
@@ -12,6 +13,9 @@ import InvitationPage from './features/invitation/InvitationPage.jsx'
 
 // Dashboard admin dimuat terpisah: tamu hanya mengunduh kode undangan (lebih cepat dibuka)
 const AdminApp = lazy(() => import('./AdminApp.jsx'))
+// Album foto tamu (QR meja / link undangan): dimuat terpisah
+const AlbumPage = lazy(() => import('./features/album/AlbumPage.jsx'))
+const AlbumRoute = () => <Suspense fallback={<div className="min-h-full bg-[#050a14]" />}><AlbumPage /></Suspense>
 
 function NotInvited() {
   return (
@@ -61,6 +65,8 @@ export default function App() {
     <Routes>
       {/* Undangan tamu: tanpa AuthProvider (tidak memeriksa sesi admin) */}
       <Route path="/inv/:sToken" element={<InvitationPage />} />
+      <Route path="/album" element={<AlbumRoute />} />
+      <Route path="/album/:sToken" element={<AlbumRoute />} />
       <Route path="/" element={<NotInvited />} />
 
       <Route path="/admin/*" element={<AdminGate />} />

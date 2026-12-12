@@ -37,6 +37,9 @@ aCONFIG_FIELDS = [
     ("asmSingle", "NASMSINGLE", "i"), ("asmPartner", "NASMPARTNER", "i"), ("asmFamily", "NASMFAMILY", "i"), ("asmGroup", "NASMGROUP", "i"),
     ("souvRsv", "NSOUVRSV", "i"),   # cadangan souvenir (%)
     ("posterPhoto", "VPOSTERPHOTO", "s"),   # foto berdua untuk undangan cetak/poster (+ #fp titik fokus)
+    # Album tamu (MYWUDINV010): unggah dibuka, album terlihat di aplikasi, link folder Google Drive per kelompok
+    ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"),
+    ("albumKelUrl", "VALBUMKELURL", "s"), ("albumTmnUrl", "VALBUMTMNURL", "s"),
 ]
 aCOUPLE_FIELDS = [
     ("nickName", "VNICKNM", "s"), ("fullName", "VFULLNM", "s"), ("childOrder", "VCHILDORD", "s"),
@@ -58,6 +61,7 @@ def default_config() -> dict:
         "ACOVERURLS": [], "ABGURLS": [], "IMUSICID": None, "NMUSICVOL": 60,
         "VWATPL": dft.sDEFAULT_TEMPLATE, "VANIMMODE": "SOFT", "VGLASSMODE": "BLUR", "BARCHIVED": "N", "BROOMMODE": "N", "IROOMMUSICID": None,
         "NASMSINGLE": 1, "NASMPARTNER": 2, "NASMFAMILY": 4, "NASMGROUP": 50, "NSOUVRSV": 10, "VPOSTERPHOTO": "",
+        "BALBUMUP": "N", "BALBUMVIEW": "N", "VALBUMKELURL": "", "VALBUMTMNURL": "",
     }
 
 
@@ -78,7 +82,8 @@ def _check_url(sValue: str, sLabel: str) -> None:
 
 def update_config(vDb, vUser: dict, vBody: dict) -> dict:
     vSet = from_req(vBody, aCONFIG_FIELDS)
-    for sKey, sLabel in (("VMAPSURL", "Link Google Maps"), ("VLIVEURL", "Link live streaming"), ("VPOSTERPHOTO", "Foto poster")):
+    for sKey, sLabel in (("VMAPSURL", "Link Google Maps"), ("VLIVEURL", "Link live streaming"), ("VPOSTERPHOTO", "Foto poster"),
+                         ("VALBUMKELURL", "Link Drive Keluarga"), ("VALBUMTMNURL", "Link Drive Teman")):
         if sKey in vSet:
             _check_url(vSet[sKey], sLabel)
     for sKey in ("ACOVERURLS", "ABGURLS"):
