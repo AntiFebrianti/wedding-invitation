@@ -12,6 +12,7 @@ import { PagerBar, usePaged } from '../../shared/Paged.jsx'
 import { useToast } from '../../shared/Toast.jsx'
 import { Badge, Btn, Card, Field, Input, Segmented, Spinner } from '../../shared/ui.jsx'
 import { api, useLoad } from '../../shared/useLoad.js'
+import AlbumLightbox from './AlbumLightbox.jsx'
 import { original, thumb } from './albumUpload.js'
 
 const vLABEL = { KELUARGA: 'Keluarga', TEMAN: 'Teman' }
@@ -99,6 +100,7 @@ export default function AlbumAdminPage() {
   const toast = useToast()
   const [sShow, setShow] = useState('KELUARGA')
   const [sZip, setZip] = useState('')
+  const [nLb, setLb] = useState(null)
   const aAll = v?.Photos || []
   const aList = aAll.filter((x) => (sShow === 'HIDDEN' ? x.Hidden : !x.Hidden && x.Group === sShow))
   const p = usePaged(aList, 24)
@@ -110,6 +112,8 @@ export default function AlbumAdminPage() {
   const nShown = aAll.filter((x) => !x.Hidden)
   const count = (g) => nShown.filter((x) => x.Group === g).length
   const nBytes = aAll.reduce((n, x) => n + (x.Bytes || 0), 0)
+  const toggleHide = (x) => act(() => api.patch(`/album/${x.PhotoId}`, { hidden: !x.Hidden }), x.Hidden ? 'Foto ditampilkan' : 'Foto disembunyikan')
+  const removeHidden = (x) => window.confirm('Hapus permanen foto ini? File di Cloudinary ikut dihapus.') && act(() => api.del(`/album/${x.PhotoId}`), 'Foto dihapus')
   const purge = async () => {
     if (window.prompt(`Semua ${aAll.length} foto album akan dihapus PERMANEN dari Cloudinary & database.\nPastikan ZIP sudah diunggah ke Google Drive.\n\nKetik HAPUS untuk lanjut:`) !== 'HAPUS') return
     await act(() => api.post('/album/purge', { confirm: 'HAPUS' }), 'Album di Cloudinary dikosongkan')
@@ -139,18 +143,18 @@ export default function AlbumAdminPage() {
             {sShow !== 'HIDDEN' && <Btn v="dark" bSm disabled={!!sZip || !aList.length} onClick={zip}><FileArchive size={14} />{sZip || `Unduh ZIP ${vLABEL[sShow]}`}</Btn>}
             <Btn v="soft" bSm onClick={reload}>Muat ulang</Btn>
           </div>}>
-          <div className="mb-4 max-w-md"><Segmented aOptions={[['KELUARGA', `Keluarga (${count('KELUARGA')})`], ['TEMAN', `Teman (${count('TEMAN')})`], ['HIDDEN', 'Disembunyikan']]} sValue={sShow} onChange={setShow} /></div>
+          <div className="mb-4 max-w-md"><Segmented aOptions={[['KELUARGA', `Keluarga (${count('KELUARGA')})`], ['TEMAN', `Teman (${count('TEMAN')})`], ['HIDDEN', 'Disembunyikan']]} sValue={sShow} onChange={(s) => { setShow(s); setLb(null) }} /></div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {p.aPage.map((x) => (
               <div key={x.PhotoId} className={`overflow-hidden rounded-2xl border ${x.Hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'}`}>
-                <a href={thumb(x.Url, 1600)} target="_blank" rel="noopener noreferrer"><img src={thumb(x.Url, 360)} alt="" loading="lazy" className="aspect-square w-full bg-slate-100 object-cover" /></a>
+                <button onClick={() => setLb(aList.indexOf(x))} className="block w-full" aria-label="Buka foto"><img src={thumb(x.Url, 360)} alt="" loading="lazy" className="aspect-square w-full bg-slate-100 object-cover" /></button>
                 <div className="p-2">
                   <p className="truncate text-xs font-medium text-slate-800">{x.Name || 'Tanpa nama'}</p>
                   <p className="text-[10px] text-slate-400">{ago(x.CreatedAt)} · {mb(x.Bytes)}{x.Hidden && <> · <Badge c="warn">{vLABEL[x.Group]}</Badge></>}</p>
                   <div className="mt-1.5 flex items-center gap-1">
-                    <button onClick={() => act(() => api.patch(`/album/${x.PhotoId}`, { hidden: !x.Hidden }), x.Hidden ? 'Foto ditampilkan' : 'Foto disembunyikan')} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" title={x.Hidden ? 'Tampilkan' : 'Sembunyikan'} aria-label={x.Hidden ? 'Tampilkan' : 'Sembunyikan'}>{x.Hidden ? <Eye size={15} /> : <EyeOff size={15} />}</button>
+                    <button onClick={() => toggleHide(x)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" title={x.Hidden ? 'Tampilkan' : 'Sembunyikan'} aria-label={x.Hidden ? 'Tampilkan' : 'Sembunyikan'}>{x.Hidden ? <Eye size={15} /> : <EyeOff size={15} />}</button>
                     <a href={original(x.Url)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" title="Unduh asli" aria-label="Unduh asli"><Download size={15} /></a>
-                    {x.Hidden && <button onClick={() => window.confirm('Hapus permanen foto ini? File di Cloudinary ikut dihapus.') && act(() => api.del(`/album/${x.PhotoId}`), 'Foto dihapus')} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" title="Hapus permanen" aria-label="Hapus permanen"><Trash2 size={15} /></button>}
+                    {x.Hidden && <button onClick={() => removeHidden(x)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" title="Hapus permanen" aria-label="Hapus permanen"><Trash2 size={15} /></button>}
                   </div>
                 </div>
               </div>
@@ -158,6 +162,17 @@ export default function AlbumAdminPage() {
           </div>
           {!aList.length && <p className="py-8 text-center text-sm text-slate-400">Belum ada foto.</p>}
           <PagerBar p={p} />
+          {nLb !== null && aList[nLb] && (
+            <AlbumLightbox aPhotos={aList} nIndex={nLb} onIndex={setLb} onClose={() => setLb(null)}
+              sCaption={`${aList[nLb].Name || 'Tanpa nama'} · ${ago(aList[nLb].CreatedAt)} · ${mb(aList[nLb].Bytes)} · `}
+              renderActions={(x) => (
+                <>
+                  <button onClick={() => { setLb(null); toggleHide(x) }} className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/25">{x.Hidden ? <Eye size={15} /> : <EyeOff size={15} />}{x.Hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
+                  <a href={original(x.Url)} className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white"><Download size={15} />Unduh asli</a>
+                  {x.Hidden && <button onClick={() => { setLb(null); removeHidden(x) }} aria-label="Hapus permanen" title="Hapus permanen" className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white hover:bg-red-500/80"><Trash2 size={16} /></button>}
+                </>
+              )} />
+          )}
         </Card>
         <Card sTitle="Kosongkan Cloudinary" sSub="Unduh ZIP TIDAK menghapus apa pun. Setelah ZIP Keluarga & Teman sudah diunggah ke Google Drive, kosongkan album di sini agar kuota Cloudinary kembali untuk undangan." vIcon={CloudOff}>
           <div className="flex flex-wrap items-center gap-3">
