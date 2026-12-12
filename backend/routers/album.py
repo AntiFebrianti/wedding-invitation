@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from core.auth_deps import get_current_user
 from core.database import get_db
+from core.errors import bad
 from core.response import run
 from services.album import album_service as svc
 
@@ -31,6 +32,14 @@ class PhotoIn(BaseModel):
     bytes: int = Field(default=0, ge=0, le=60_000_000)
 
 
+class KeyIn(BaseModel):
+    key: str = Field(max_length=64)
+
+
+class PurgeIn(BaseModel):
+    confirm: str = Field(max_length=20)
+
+
 class HiddenIn(BaseModel):
     hidden: bool
 
@@ -50,6 +59,11 @@ def add_photo(vBody: PhotoIn):
     return run(lambda: svc.add_photo(get_db(), vBody.model_dump()), "Foto tersimpan")
 
 
+@router.post("/public/photos/{iPhotoId}/delete")
+def delete_own(iPhotoId: int, vBody: KeyIn):
+    return run(lambda: svc.delete_own(get_db(), iPhotoId, vBody.key), "Foto dibatalkan")
+
+
 @router.get("")
 def admin_album(vUser: dict = Depends(get_current_user)):
     return run(lambda: svc.admin_album(get_db()))
@@ -63,3 +77,12 @@ def set_hidden(iPhotoId: int, vBody: HiddenIn, vUser: dict = Depends(get_current
 @router.delete("/{iPhotoId}")
 def delete_photo(iPhotoId: int, vUser: dict = Depends(get_current_user)):
     return run(lambda: svc.delete_photo(get_db(), vUser, iPhotoId), "Foto dihapus")
+
+
+@router.post("/purge")
+def purge(vBody: PurgeIn, vUser: dict = Depends(get_current_user)):
+    def _go():
+        if vBody.confirm != "HAPUS":
+            raise bad("Ketik HAPUS untuk konfirmasi")
+        return svc.purge(get_db(), vUser)
+    return run(_go, "Album di Cloudinary dikosongkan")

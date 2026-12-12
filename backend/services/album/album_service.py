@@ -5,12 +5,14 @@
 # - Unggah dibuka/ditutup admin (BALBUMUP); album bisa dilihat di aplikasi bila BALBUMVIEW = Y
 # - Foto disembunyikan admin tidak tampil; hapus permanen hanya untuk foto yang sudah disembunyikan
 # =========================
+import hashlib
 import re
+import secrets
 
 from core.audit import write_audit
 from core.database import col
 from core.errors import AppError, bad, not_found
-from core.media import album_folder, destroy_image, image_url, sALBUM_FORMATS, sign_album, verify_upload
+from core.media import album_folder, destroy_image, image_url, purge_prefix, sALBUM_FORMATS, sign_album, verify_upload
 from core.sequence import next_seq
 from core.timeutil import iso, now_utc, tz_app
 from services.content.content_service import couples_out, load_config
@@ -50,6 +52,14 @@ def _check_group(sGroup: str) -> str:
     return sGroup
 
 
+def _event_date(vCfg: dict) -> str | None:
+    return vCfg["DEVENTDT"].astimezone(tz_app()).date().isoformat() if vCfg.get("DEVENTDT") else None
+
+
+def _hash(sKey: str) -> str:
+    return hashlib.sha256(str(sKey or "").encode()).hexdigest()
+
+
 def photo_res(v: dict, bAdmin: bool = False) -> dict:
     vOut = {"PhotoId": v["IGPHOTOID"], "Group": v["VGROUP"], "Url": v["VURL"], "Width": v.get("IWIDTH"),
             "Height": v.get("IHEIGHT"), "Name": v.get("VUPNAME", ""), "CreatedAt": iso(v.get("DCREATED"))}
@@ -80,7 +90,7 @@ def public_album(vDb, sToken: str, sGroup: str, iBefore: int | None) -> dict:
         aPhotos = [photo_res(v) for v in aDocs[:nPAGE]]
     vCouples = couples_out(vDb)
     return {
-        "Album": vAlbum, "Hashtag": vCfg.get("VHASHTAG", ""),
+        "Album": vAlbum, "Hashtag": vCfg.get("VHASHTAG", ""), "EventDate": _event_date(vCfg),
         "Couple": {"Bride": vCouples["BRIDE"].get("NickName", ""), "Groom": vCouples["GROOM"].get("NickName", "")},
         "Guest": {"Name": full_name(vGuest), "Group": sMine} if vGuest else None,
         "Group": sGroup, "Photos": aPhotos, "Count": nCount, "More": bMore,
@@ -111,6 +121,7 @@ def add_photo(vDb, vBody: dict) -> dict:
     vOld = vDb[col("TXNGPHOTOS")].find_one({"VPUBID": sPublicId})
     if vOld:
         return photo_res(vOld)
+    sKey = secrets.token_urlsafe(18)   # kunci hapus milik HP pengunggah (disimpan di HP, di database hanya hash-nya)
     vGuest = _guest(vDb, vBody.get("token"))
     if vGuest and group_of_guest(vDb, vGuest) != sGroup:
         raise bad("Folder tidak sesuai dengan tamu")
@@ -118,9 +129,20 @@ def add_photo(vDb, vBody: dict) -> dict:
     vDoc = {"IGPHOTOID": next_seq(vDb, "SE_TXNGPHOTOS"), "VGROUP": sGroup, "VPUBID": sPublicId,
             "VURL": image_url(sPublicId, sVersion, sFormat), "IWIDTH": int(vBody.get("width") or 0) or None,
             "IHEIGHT": int(vBody.get("height") or 0) or None, "NBYTES": int(vBody.get("bytes") or 0),
-            "IGUESTID": vGuest["IGUESTID"] if vGuest else None, "VUPNAME": sName, "BHIDDEN": "N", "DCREATED": now_utc()}
+            "IGUESTID": vGuest["IGUESTID"] if vGuest else None, "VUPNAME": sName, "BHIDDEN": "N", "VDELKEY": _hash(sKey), "DCREATED": now_utc()}
     vDb[col("TXNGPHOTOS")].insert_one(vDoc)
-    return photo_res(vDoc)
+    return {**photo_res(vDoc), "DeleteKey": sKey}
+
+
+def delete_own(vDb, iPhotoId: int, sKey: str) -> dict:
+    """Tamu membatalkan fotonya sendiri (salah pilih) selama unggah masih dibuka."""
+    _need_open(vDb)
+    vDoc = vDb[col("TXNGPHOTOS")].find_one({"IGPHOTOID": iPhotoId})
+    if not vDoc or not sKey or vDoc.get("VDELKEY") != _hash(sKey):
+        raise not_found("Foto")
+    destroy_image(vDoc["VPUBID"])
+    vDb[col("TXNGPHOTOS")].delete_one({"IGPHOTOID": iPhotoId})
+    return {"PhotoId": iPhotoId}
 
 
 # =========================
@@ -134,7 +156,7 @@ def admin_album(vDb) -> dict:
     aCover = vCfg.get("ACOVERURLS") or []
     vCard = {"Bride": vCouples["BRIDE"].get("NickName", ""), "Groom": vCouples["GROOM"].get("NickName", ""),
              "Photo": vCfg.get("VPOSTERPHOTO") or (aCover[0] if aCover else ""), "Hashtag": vCfg.get("VHASHTAG", ""),
-             "EventDate": vCfg["DEVENTDT"].astimezone(tz_app()).date().isoformat() if vCfg.get("DEVENTDT") else None}
+             "EventDate": _event_date(vCfg)}
     return {"Album": album_config(vCfg), "Domain": vCfg.get("VDOMAIN", ""), "Card": vCard, "Photos": [photo_res(v, True) for v in aDocs]}
 
 
@@ -155,3 +177,14 @@ def delete_photo(vDb, vUser: dict, iPhotoId: int) -> dict:
     vDb[col("TXNGPHOTOS")].delete_one({"IGPHOTOID": iPhotoId})
     write_audit(vDb, vUser["IUSERID"], "DELETE", "TXNGPHOTOS", iPhotoId, {"publicId": vDoc["VPUBID"], "cloud": bCloud})
     return admin_album(vDb)
+
+
+def purge(vDb, vUser: dict) -> dict:
+    """Kosongkan album di Cloudinary + database (setelah foto diarsipkan ke Google Drive). Kuota kembali untuk undangan."""
+    vCfg = load_config(vDb)
+    if vCfg.get("BALBUMUP") == "Y" or vCfg.get("BALBUMVIEW") == "Y":
+        raise bad("Tutup unggah foto dan sembunyikan album di aplikasi dulu")
+    nCloud = sum(purge_prefix(album_folder(g)) for g in aGROUPS)
+    nDb = vDb[col("TXNGPHOTOS")].delete_many({}).deleted_count
+    write_audit(vDb, vUser["IUSERID"], "PURGE", "TXNGPHOTOS", 0, {"cloud": nCloud, "db": nDb})
+    return {**admin_album(vDb), "Purged": {"Cloud": nCloud, "Db": nDb}}

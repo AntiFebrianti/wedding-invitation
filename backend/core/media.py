@@ -3,8 +3,10 @@
 # File tidak lewat backend (batas body Vercel 4,5 MB); backend hanya memberi signature.
 # Dokumentasi: https://cloudinary.com/documentation/upload_images#generating_authentication_signatures
 # =========================
+import base64
 import hashlib
 import hmac
+import json
 import urllib.parse
 import urllib.request
 
@@ -94,3 +96,25 @@ def destroy_image(sPublicId: str) -> bool:
             return vRes.status == 200
     except Exception:  # noqa: BLE001 - jaringan / Cloudinary menolak: cukup dilaporkan False
         return False
+
+
+def purge_prefix(sPrefix: str) -> int:
+    """Hapus SEMUA foto di folder Cloudinary (Admin API, maks 1000 per panggilan). Mengembalikan jumlah terhapus."""
+    vCfg = _need_cfg()
+    sAuth = base64.b64encode(f"{vCfg.CLOUDINARY_API_KEY}:{vCfg.CLOUDINARY_API_SECRET}".encode()).decode()
+    sBase = f"https://api.cloudinary.com/v1_1/{vCfg.CLOUDINARY_CLOUD_NAME}/resources/image/upload?"
+    nDel = 0
+    sCursor = ""
+    for _ in range(10):   # "partial": true -> masih ada sisa, panggil lagi (dengan next_cursor)
+        vQuery = {"prefix": sPrefix + "/", **({"next_cursor": sCursor} if sCursor else {})}
+        vReq = urllib.request.Request(sBase + urllib.parse.urlencode(vQuery), method="DELETE", headers={"Authorization": f"Basic {sAuth}"})
+        try:
+            with urllib.request.urlopen(vReq, timeout=25) as vRes:
+                vJson = json.loads(vRes.read().decode())
+        except Exception as vError:  # noqa: BLE001
+            raise AppError(502, f"Cloudinary menolak penghapusan: {vError}") from vError
+        nDel += sum(1 for s in (vJson.get("deleted") or {}).values() if s == "deleted")
+        sCursor = vJson.get("next_cursor") or ""
+        if not vJson.get("partial"):
+            break
+    return nDel

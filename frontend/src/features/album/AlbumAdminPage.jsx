@@ -4,7 +4,7 @@
 // Kartu QR meja (foto berdua + QR, A5) dan unduhan ZIP dimuat terpisah saat tombolnya ditekan.
 // =========================
 import { useEffect, useState } from 'react'
-import { Camera, Copy, Download, Eye, EyeOff, FileArchive, Printer, QrCode, Save, Trash2 } from 'lucide-react'
+import { Camera, CloudOff, Copy, Download, Eye, EyeOff, FileArchive, Printer, QrCode, Save, Trash2 } from 'lucide-react'
 import { PageHead } from '../../shared/AppLayout.jsx'
 import { copyText } from '../../shared/copy.js'
 import { ago } from '../../shared/format.js'
@@ -33,8 +33,8 @@ function SettingsCard({ vAlbum, onSave }) {
         <Field sLabel="Album terlihat di aplikasi" sHint="Mati = tamu hanya bisa mengunggah (dan melihat link Google Drive bila diisi).">
           <Segmented aOptions={[[true, 'Tampil'], [false, 'Sembunyi']]} sValue={vAlbum.View} onChange={(b) => onSave({ albumView: b })} />
         </Field>
-        <Field sLabel="Link Google Drive · Keluarga" sHint="Akses folder: Siapa saja yang memiliki link → Pelihat."><Input value={vUrl.kel} onChange={(e) => setUrl({ ...vUrl, kel: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
-        <Field sLabel="Link Google Drive · Teman" sHint="Kosong = tombol Drive tidak ditampilkan."><Input value={vUrl.tmn} onChange={(e) => setUrl({ ...vUrl, tmn: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
+        <Field sLabel="Link Google Drive · Keluarga" sHint="Akses folder: Siapa saja yang memiliki link → Pelihat. Tombol Drive tampil ke tamu otomatis H+1 s/d H+7."><Input value={vUrl.kel} onChange={(e) => setUrl({ ...vUrl, kel: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
+        <Field sLabel="Link Google Drive · Teman" sHint="Setelah H+7 tombol hilang, tapi link lama tetap bisa dibuka: ubah akses folder ke 'Dibatasi' bila ingin ditutup."><Input value={vUrl.tmn} onChange={(e) => setUrl({ ...vUrl, tmn: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
       </div>
       <div className="mt-3 flex justify-end"><Btn v="dark" bSm onClick={() => onSave({ albumKelUrl: vUrl.kel.trim(), albumTmnUrl: vUrl.tmn.trim() }, 'Link Drive disimpan')}><Save size={14} />Simpan link</Btn></div>
     </Card>
@@ -106,6 +106,10 @@ export default function AlbumAdminPage() {
   const nShown = aAll.filter((x) => !x.Hidden)
   const count = (g) => nShown.filter((x) => x.Group === g).length
   const nBytes = aAll.reduce((n, x) => n + (x.Bytes || 0), 0)
+  const purge = async () => {
+    if (window.prompt(`Semua ${aAll.length} foto album akan dihapus PERMANEN dari Cloudinary & database.\nPastikan ZIP sudah diunggah ke Google Drive.\n\nKetik HAPUS untuk lanjut:`) !== 'HAPUS') return
+    await act(() => api.post('/album/purge', { confirm: 'HAPUS' }), 'Album di Cloudinary dikosongkan')
+  }
   const zip = async () => {
     const sGroup = sShow
     setZip('Menyiapkan…')
@@ -150,6 +154,12 @@ export default function AlbumAdminPage() {
           </div>
           {!aList.length && <p className="py-8 text-center text-sm text-slate-400">Belum ada foto.</p>}
           <PagerBar p={p} />
+        </Card>
+        <Card sTitle="Kosongkan Cloudinary" sSub="Unduh ZIP TIDAK menghapus apa pun. Setelah ZIP Keluarga & Teman sudah diunggah ke Google Drive, kosongkan album di sini agar kuota Cloudinary kembali untuk undangan." vIcon={CloudOff}>
+          <div className="flex flex-wrap items-center gap-3">
+            <Btn v="danger" bSm disabled={v.Album.Upload || v.Album.View || !aAll.length} onClick={purge}><Trash2 size={14} />Hapus semua foto album dari Cloudinary</Btn>
+            {(v.Album.Upload || v.Album.View) && <p className="text-[11px] text-amber-600">Tutup unggah foto dan sembunyikan album di aplikasi dulu.</p>}
+          </div>
         </Card>
       </div>
     </>

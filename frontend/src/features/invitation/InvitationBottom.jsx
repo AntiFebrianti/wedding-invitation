@@ -1,10 +1,11 @@
 // =========================
-// UNDANGAN BAGIAN BAWAH: kisah, galeri (kolase 6/halaman + lightbox), RSVP & ucapan, hadits, wedding gift, album tamu, penutup
+// UNDANGAN BAGIAN BAWAH: kisah, galeri (kolase 6/halaman + lightbox), album tamu, RSVP & ucapan, hadits, wedding gift, penutup
 // Urutan sesuai keputusan: hadits setelah RSVP, sebelum gift.
 // =========================
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Camera, ChevronLeft, ChevronRight, FolderOpen } from 'lucide-react'
 import { safeHref } from '../../shared/format.js'
+import { driveWindow, sDRIVE_NOTE } from '../album/albumDates.js'
 import { cdn } from '../../shared/media.js'
 import { PagerBar, usePaged } from '../../shared/Paged.jsx'
 import { MonogramMark } from '../../shared/ui.jsx'
@@ -97,11 +98,13 @@ export function AlbumSec() {
   const { vInv, sToken } = useInv()
   const [bOpen, setOpen] = useState(false)
   const { Config: c, Guest: g } = vInv
-  const sDrive = safeHref(g.AlbumDriveUrl)
+  const sDriveUrl = safeHref(g.AlbumDriveUrl)
+  const vWin = driveWindow(c.EventDate)
+  const sDrive = (!vWin || vWin.bOpen) ? sDriveUrl : ''   // tombol Drive hanya H+1 s/d H+7
   if (!c.AlbumUpload && !c.AlbumView && !sDrive) return null
   return (
     <section data-bg="1" className="g-sec px-5 py-8 text-center">
-      <Head sEye="Shared Album" sTitle="Album Foto Tamu" sSub={c.AlbumUpload ? 'Abadikan momen dari sudut pandangmu. Foto langsung masuk album kami dalam kualitas asli.' : 'Lihat foto-foto acara dari para tamu.'} />
+      <Head sEye="Shared Album" sTitle="Album Foto Tamu" sSub={c.AlbumUpload ? 'Abadikan momen dari sudut pandangmu dan bagikan langsung ke album kami.' : 'Lihat foto-foto acara dari para tamu.'} />
       <Reveal>
         <div className="flex flex-col items-center gap-2.5">
           {(c.AlbumUpload || c.AlbumView) && (
@@ -114,6 +117,7 @@ export function AlbumSec() {
               <FolderOpen size={13} />Google Drive Gallery
             </a>
           )}
+          {sDriveUrl && vWin && <p className="max-w-[260px] text-[11px] leading-relaxed text-slate-400">{sDRIVE_NOTE} ({vWin.sRange}).</p>}
         </div>
       </Reveal>
       {bOpen && (
@@ -134,10 +138,10 @@ export default function InvitationBottom() {
     <>
       <Stories />
       <Gallery />
+      <AlbumSec />
       <Rsvp />
       <Hadith />
       <Gifts />
-      <AlbumSec />
       <Closing />
     </>
   )

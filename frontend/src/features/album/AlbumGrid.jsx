@@ -3,10 +3,11 @@
 // Thumbnail kecil (hemat kuota); foto besar hanya dimuat saat diketuk; tombol unduh = file asli
 // =========================
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Trash2, X } from 'lucide-react'
 import { original, thumb } from './albumUpload.js'
 
-export default function AlbumGrid({ aPhotos, bMore, bLoading, onMore }) {
+// fnCanDelete(p): foto milik HP ini (bisa dihapus tamu sendiri)
+export default function AlbumGrid({ aPhotos, bMore, bLoading, onMore, fnCanDelete = () => false, onDelete }) {
   const [nLb, setLb] = useState(null)
   const n = aPhotos.length
   useEffect(() => {
@@ -47,7 +48,8 @@ export default function AlbumGrid({ aPhotos, bMore, bLoading, onMore }) {
           </div>
           <div className="flex items-center justify-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setLb((nLb - 1 + n) % n)} aria-label="Sebelumnya" className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white"><ChevronLeft size={18} /></button>
-            <a href={original(p.Url)} className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white"><Download size={15} />Unduh foto asli</a>
+            <a href={original(p.Url)} className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white"><Download size={15} />Unduh</a>
+            {fnCanDelete(p) && <button onClick={() => { setLb(null); onDelete(p) }} aria-label="Hapus foto saya" title="Hapus foto saya" className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white hover:bg-red-500/80"><Trash2 size={16} /></button>}
             <button onClick={() => setLb((nLb + 1) % n)} aria-label="Berikutnya" className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white"><ChevronRight size={18} /></button>
           </div>
         </div>

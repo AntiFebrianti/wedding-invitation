@@ -1,11 +1,14 @@
 // =========================
 // UNGGAH FOTO ALBUM TAMU (langsung dari HP tamu ke Cloudinary)
-// - File ASLI dikirim (kualitas cetak). Hanya foto > 10 MB (batas Cloudinary gratis) diperkecil ke 4000 px.
+// - Foto diberi cap kecil nama + tanggal (albumStamp.js), resolusi penuh s.d. 4000 px (kualitas cetak).
+//   Hanya file > 10 MB (batas Cloudinary gratis) yang diperkecil lagi.
+// - Tamu bisa membatalkan foto (sebelum/selama/sesudah terkirim): kunci hapus disimpan di HP ini
 // - Signature dari backend dipakai ulang ±30 menit (Cloudinary menerima timestamp s.d. 1 jam)
 // - Gagal jaringan -> dicoba ulang otomatis 3x (sinyal di gedung sering naik-turun)
 // =========================
 import { apiFetch, ApiError } from '../../shared/api.service.js'
 import { resizeImage } from '../../shared/media.js'
+import { stampPhoto } from './albumStamp.js'
 
 const nMAX_BYTES = 10 * 1024 * 1024
 const nSIGN_TTL = 30 * 60 * 1000
@@ -21,8 +24,22 @@ async function getSign(sGroup) {
 
 const wait = (nMs) => new Promise((r) => setTimeout(r, nMs))
 
+// Kunci hapus foto milik HP ini (PhotoId -> key)
+const sKEYS = 'mud.albumKeys'
+function readKeys() { try { return JSON.parse(localStorage.getItem(sKEYS) || '{}') } catch { return {} } }
+function writeKeys(v) { try { localStorage.setItem(sKEYS, JSON.stringify(v)) } catch { /* mode privat */ } }
+export const hasKey = (iId) => !!readKeys()[iId]
+export async function deleteOwn(iId) {
+  const v = readKeys()
+  await apiFetch(`/album/public/photos/${iId}/delete`, { sMethod: 'POST', vBody: { key: v[iId] || '' } })
+  delete v[iId]
+  writeKeys(v)
+}
+
+const cancelled = () => Object.assign(new Error('Dibatalkan'), { bCancel: true })
+
 // Kirim ke Cloudinary dengan progres (XHR: fetch belum punya progres unggah)
-function sendToCloud(vSign, vBlob, sName, onPct) {
+function sendToCloud(vSign, vBlob, sName, onPct, vCtl) {
   return new Promise((resolve, reject) => {
     const vForm = new FormData()
     vForm.append('file', vBlob, sName)
@@ -42,29 +59,39 @@ function sendToCloud(vSign, vBlob, sName, onPct) {
     }
     x.onerror = () => reject(new ApiError('Koneksi terputus', 0, null))
     x.ontimeout = () => reject(new ApiError('Koneksi terlalu lambat', 0, null))
+    x.onabort = () => reject(cancelled())
     x.timeout = 120000
+    vCtl.fnAbort = () => x.abort()
     x.send(vForm)
   })
 }
 
 // Mengembalikan foto yang tercatat di database ({PhotoId, Url, ...})
-export async function uploadAlbumPhoto(vFile, { sGroup, sToken, sName }, onPct = () => {}) {
+// vMark: { sNames, sDate } untuk cap foto; vCtl: { bCancel, fnAbort } untuk membatalkan
+export async function uploadAlbumPhoto(vFile, { sGroup, sToken, sName, vMark }, onPct = () => {}, vCtl = {}) {
   if (!vFile.type.startsWith('image/') && !/\.(heic|heif)$/i.test(vFile.name)) throw new ApiError('Hanya foto yang bisa diunggah', 400, null)
-  let vBlob = vFile
-  if (vFile.size > nMAX_BYTES) {
-    try { vBlob = await resizeImage(vFile, 4000, 0.92) } catch { throw new ApiError('Foto terlalu besar (> 10 MB) dan tidak bisa diperkecil', 400, null) }
+  let vBlob = (vMark && (await stampPhoto(vFile, vMark).catch(() => null))) || vFile
+  if (vCtl.bCancel) throw cancelled()
+  if (vBlob.size > nMAX_BYTES) {
+    try { vBlob = await resizeImage(vBlob, 4000, 0.9) } catch { throw new ApiError('Foto terlalu besar (> 10 MB) dan tidak bisa diperkecil', 400, null) }
   }
   let vErr
   for (let i = 0; i < 3; i += 1) {
     try {
+      if (vCtl.bCancel) throw cancelled()
       const vSign = await getSign(sGroup)
-      const r = await sendToCloud(vSign, vBlob, vFile.name || 'foto.jpg', onPct)
-      return await apiFetch('/album/public/photos', {
+      const sFile = vBlob === vFile ? (vFile.name || 'foto.jpg') : `${(vFile.name || 'foto').replace(/\.[^.]+$/, '')}.jpg`
+      const r = await sendToCloud(vSign, vBlob, sFile, onPct, vCtl)
+      if (vCtl.bCancel) throw cancelled()
+      const p = await apiFetch('/album/public/photos', {
         sMethod: 'POST',
         vBody: { group: sGroup, token: sToken || '', name: sName || '', publicId: r.public_id, version: String(r.version),
           signature: r.signature, format: r.format, width: r.width, height: r.height, bytes: r.bytes },
       })
+      if (p.DeleteKey) writeKeys({ ...readKeys(), [p.PhotoId]: p.DeleteKey })
+      return p
     } catch (e) {
+      if (e.bCancel) throw e
       vErr = e
       if (e.nHttp === 401 || e.nHttp === 403) delete vSignCache[sGroup]   // signature kedaluwarsa / album ditutup
       if (e.nHttp >= 400 && e.nHttp < 500 && e.nHttp !== 401) break         // ditolak: percuma diulang
