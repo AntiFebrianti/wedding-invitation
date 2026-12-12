@@ -109,4 +109,7 @@ export async function uploadAlbumPhoto(vFile, { sGroup, sToken, sName, vMark }, 
 
 // Thumbnail & unduhan file asli dari URL Cloudinary
 export const thumb = (sUrl, nW = 400) => sUrl.replace('/image/upload/', `/image/upload/c_limit,w_${nW},q_auto,f_auto/`)
-export const original = (sUrl) => sUrl.replace('/image/upload/', '/image/upload/fl_attachment/')
+// Foto HEIC (jarang, bila gagal diubah di HP) diunduh sebagai JPG agar bisa dibuka di semua perangkat
+export const isHeicUrl = (sUrl) => /\.hei[cf]$/i.test(sUrl)
+export const asJpg = (sUrl) => (isHeicUrl(sUrl) ? sUrl.replace('/image/upload/', '/image/upload/f_jpg,q_95/') : sUrl)
+export const original = (sUrl) => asJpg(sUrl).replace('/image/upload/', '/image/upload/fl_attachment/')

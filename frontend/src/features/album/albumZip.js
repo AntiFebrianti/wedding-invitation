@@ -6,6 +6,7 @@
 // - Mengunduh memakai kuota bandwidth Cloudinary (±1 kredit per 1 GB)
 // =========================
 import { Zip, ZipPassThrough } from 'fflate'
+import { asJpg, isHeicUrl } from './albumUpload.js'
 
 const nPART = 300 * 1024 * 1024
 const vLABEL = { KELUARGA: 'Keluarga', TEMAN: 'Teman' }
@@ -13,7 +14,7 @@ const vLABEL = { KELUARGA: 'Keluarga', TEMAN: 'Teman' }
 const safe = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 30) || 'tamu'
 
 function fileName(p) {
-  const sExt = p.Url.split('.').pop().toLowerCase()
+  const sExt = isHeicUrl(p.Url) ? 'jpg' : p.Url.split('.').pop().toLowerCase()
   const d = p.CreatedAt ? new Date(p.CreatedAt) : null
   const sTime = d ? `${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}` : '0000'
   return `${String(p.PhotoId).padStart(4, '0')}_${sTime}_${safe(p.Name)}.${sExt}`
@@ -80,7 +81,7 @@ export async function downloadAlbumZip(aPhotos, sGroup, onProgress = () => {}) {
       const vOut = await vHandle.createWritable()
       const z = openZip((chunk) => vOut.write(chunk))
       for (const p of aPhotos) {
-        const a = await fetchPhoto(p.Url)
+        const a = await fetchPhoto(asJpg(p.Url))
         if (a) { z.add(fileName(p), a); nOk += 1 } else nFail += 1
         await z.wait()
         onProgress(nOk + nFail, aPhotos.length, nFail)
@@ -104,7 +105,7 @@ export async function downloadAlbumZip(aPhotos, sGroup, onProgress = () => {}) {
   }
   start()
   for (let i = 0; i < aPhotos.length; i += 1) {
-    const a = await fetchPhoto(aPhotos[i].Url)
+    const a = await fetchPhoto(asJpg(aPhotos[i].Url))
     if (a) { z.add(fileName(aPhotos[i]), a); nOk += 1; nSize += a.length } else nFail += 1
     onProgress(i + 1, aPhotos.length, nFail)
     if (nSize >= nPART && i < aPhotos.length - 1) { await finish(false); start() }

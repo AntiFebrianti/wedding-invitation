@@ -3,7 +3,8 @@
 // Font sama dengan kartu QR meja (PosterSerif miring + PosterSC). Ukuran mengikuti sisi pendek foto.
 // - Foto digambar ulang di kanvas (orientasi EXIF dipakai otomatis), sisi terpanjang maks 3200 px, JPEG 85%
 //   (±1,5–2 MB: unggah ±2-3x lebih cepat dari 4000 px/92%, tetap cukup untuk cetak s.d. 10R)
-// - Bila foto tidak bisa dibaca browser (mis. HEIC di Android), foto dikirim apa adanya tanpa cap
+// - Foto HEIC/HEIF yang tidak bisa dibaca browser (mis. foto iPhone di Chrome Android/Windows) diubah dulu ke JPEG
+//   dengan heic-to (±1 MB, hanya diunduh bila benar-benar ada foto HEIC). Bila tetap gagal, foto dikirim apa adanya.
 // =========================
 import { loadPosterFonts } from '../print/posterAssets.js'
 
@@ -20,10 +21,24 @@ function spaced(ctx, sText, x, y, nSp) {
   for (const c of aCh) { ctx.fillText(c, nX, y); nX += ctx.measureText(c).width + nSp }
 }
 
+const isHeic = (vFile) => /hei[cf]/i.test(vFile.type) || /\.hei[cf]$/i.test(vFile.name || '')
+
+// Baca foto jadi bitmap; HEIC yang tidak didukung browser diubah dulu ke JPEG
+async function decode(vFile) {
+  try { return await createImageBitmap(vFile) } catch { /* format tidak didukung browser */ }
+  if (!isHeic(vFile)) return null
+  try {
+    const { heicTo } = await import('heic-to/csp')
+    return await createImageBitmap(await heicTo({ blob: vFile, type: 'image/jpeg', quality: 0.95 }))
+  } catch {
+    return null
+  }
+}
+
 export async function stampPhoto(vFile, { sNames, sDate }) {
   if (!sNames) return null
-  let vBmp
-  try { vBmp = await createImageBitmap(vFile) } catch { return null }
+  const vBmp = await decode(vFile)
+  if (!vBmp) return null
   await loadPosterFonts().catch(() => {})
   const k = Math.min(1, nMAX_PX / Math.max(vBmp.width, vBmp.height))
   const w = Math.round(vBmp.width * k)
