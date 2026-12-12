@@ -100,7 +100,7 @@ export function AlbumSec() {
   const { Config: c, Guest: g } = vInv
   const sDriveUrl = safeHref(g.AlbumDriveUrl)
   const vWin = driveWindow(c.EventDate)
-  const sDrive = (!vWin || vWin.bOpen) ? sDriveUrl : ''   // tombol Drive hanya H+1 s/d H+7
+  const sDrive = vWin?.bOpen ? sDriveUrl : ''   // tombol Drive hanya H+1 s/d H+30 (tanggal acara wajib diisi)
   if (!c.AlbumUpload && !c.AlbumView && !sDrive) return null
   return (
     <section data-bg="1" className="g-sec px-5 py-8 text-center">

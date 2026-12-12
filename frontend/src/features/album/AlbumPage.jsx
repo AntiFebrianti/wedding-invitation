@@ -139,7 +139,7 @@ export function AlbumView({ sToken = '', onClose }) {
 
   const { Album: a, Guest: g } = v
   const vWin = driveWindow(v.EventDate)
-  const sDrive = (!vWin || vWin.bOpen) ? safeHref(a.DriveUrl) : ''   // tombol Drive hanya H+1 s/d H+7
+  const sDrive = vWin?.bOpen ? safeHref(a.DriveUrl) : ''   // tombol Drive hanya H+1 s/d H+30 (tanggal acara wajib diisi)
   return (
     <Shell onClose={close}>
       <header className="text-center">
