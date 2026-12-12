@@ -1,10 +1,17 @@
 // =========================
 // CAP KECIL DI FOTO TAMU: "Anti & Asep" + tanggal pernikahan, di tengah bawah, putih agak transparan
 // Font sama dengan kartu QR meja (PosterSerif miring + PosterSC). Ukuran mengikuti sisi pendek foto.
-// - Foto digambar ulang di kanvas (orientasi EXIF dipakai otomatis), sisi terpanjang maks 4000 px, JPEG 92%
+// - Foto digambar ulang di kanvas (orientasi EXIF dipakai otomatis), sisi terpanjang maks 3200 px, JPEG 85%
+//   (±1,5–2 MB: unggah ±2-3x lebih cepat dari 4000 px/92%, tetap cukup untuk cetak s.d. 10R)
 // - Bila foto tidak bisa dibaca browser (mis. HEIC di Android), foto dikirim apa adanya tanpa cap
 // =========================
 import { loadPosterFonts } from '../print/posterAssets.js'
+
+const nMAX_PX = 3200
+const nQUALITY = 0.85
+
+// Muat font cap lebih awal (saat halaman album dibuka) agar foto pertama tidak menunggu
+export const preloadStamp = () => loadPosterFonts().catch(() => {})
 
 function spaced(ctx, sText, x, y, nSp) {
   const aCh = [...sText]
@@ -18,7 +25,7 @@ export async function stampPhoto(vFile, { sNames, sDate }) {
   let vBmp
   try { vBmp = await createImageBitmap(vFile) } catch { return null }
   await loadPosterFonts().catch(() => {})
-  const k = Math.min(1, 4000 / Math.max(vBmp.width, vBmp.height))
+  const k = Math.min(1, nMAX_PX / Math.max(vBmp.width, vBmp.height))
   const w = Math.round(vBmp.width * k)
   const h = Math.round(vBmp.height * k)
   const c = document.createElement('canvas')
@@ -43,7 +50,7 @@ export async function stampPhoto(vFile, { sNames, sDate }) {
     ctx.font = `600 ${nDate}px PosterSC, Georgia, serif`
     spaced(ctx, sDate.toUpperCase(), w / 2, yDate, nDate * 0.22)
   }
-  const vBlob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92))
+  const vBlob = await new Promise((r) => c.toBlob(r, 'image/jpeg', nQUALITY))
   c.width = 0
   return vBlob
 }

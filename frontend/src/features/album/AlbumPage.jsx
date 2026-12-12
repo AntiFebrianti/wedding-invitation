@@ -15,7 +15,7 @@ import { dateLabel } from './albumDates.js'
 import DriveLink from './DriveLink.jsx'
 import AlbumGrid from './AlbumGrid.jsx'
 import AlbumQueue from './AlbumQueue.jsx'
-import { deleteOwn, hasKey, uploadAlbumPhoto } from './albumUpload.js'
+import { deleteOwn, hasKey, uploadAlbumPhoto, warmUp } from './albumUpload.js'
 
 const vLABEL = { KELUARGA: 'Keluarga', TEMAN: 'Teman' }
 const sKEY_GROUP = 'mud.albumGroup'
@@ -77,6 +77,10 @@ export function AlbumView({ sToken = '', onClose }) {
 
   // Tamu dari link undangan: folder dari kategori tamu, bukan pilihan tersimpan
   useEffect(() => { load(sToken ? '' : read(sKEY_GROUP)).then((d) => d?.Guest && setGroup(d.Guest.Group)) }, [load, sToken])
+
+  // Siapkan unggahan lebih awal (font cap + signature) begitu folder diketahui
+  const bUpload = !!v?.Album?.Upload
+  useEffect(() => { if (bUpload && sGroup) warmUp(sGroup) }, [bUpload, sGroup])
 
   // Peringatan saat masih mengunggah lalu halaman ditutup
   const bBusy = aQueue.some((x) => x.sStatus === 'wait' || x.sStatus === 'up')

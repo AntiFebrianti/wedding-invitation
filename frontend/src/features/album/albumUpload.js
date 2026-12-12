@@ -1,6 +1,6 @@
 // =========================
 // UNGGAH FOTO ALBUM TAMU (langsung dari HP tamu ke Cloudinary)
-// - Foto diberi cap kecil nama + tanggal (albumStamp.js), resolusi penuh s.d. 4000 px (kualitas cetak).
+// - Foto diberi cap kecil nama + tanggal (albumStamp.js), s.d. 3200 px JPEG 85% (cukup cetak 10R, ±1,5–2 MB).
 //   Hanya file > 10 MB (batas Cloudinary gratis) yang diperkecil lagi.
 // - Tamu bisa membatalkan foto (sebelum/selama/sesudah terkirim): kunci hapus disimpan di HP ini
 // - Signature dari backend dipakai ulang ±30 menit (Cloudinary menerima timestamp s.d. 1 jam)
@@ -8,7 +8,7 @@
 // =========================
 import { apiFetch, ApiError } from '../../shared/api.service.js'
 import { resizeImage } from '../../shared/media.js'
-import { stampPhoto } from './albumStamp.js'
+import { preloadStamp, stampPhoto } from './albumStamp.js'
 
 const nMAX_BYTES = 10 * 1024 * 1024
 const nSIGN_TTL = 30 * 60 * 1000
@@ -20,6 +20,12 @@ async function getSign(sGroup) {
   const vSign = await apiFetch('/album/public/sign', { sMethod: 'POST', vBody: { group: sGroup } })
   vSignCache[sGroup] = { vSign, nAt: Date.now() }
   return vSign
+}
+
+// Disiapkan saat halaman dibuka: signature + font cap -> foto pertama langsung terkirim
+export function warmUp(sGroup) {
+  preloadStamp()
+  if (sGroup) getSign(sGroup).catch(() => {})
 }
 
 const wait = (nMs) => new Promise((r) => setTimeout(r, nMs))
@@ -73,7 +79,7 @@ export async function uploadAlbumPhoto(vFile, { sGroup, sToken, sName, vMark }, 
   let vBlob = (vMark && (await stampPhoto(vFile, vMark).catch(() => null))) || vFile
   if (vCtl.bCancel) throw cancelled()
   if (vBlob.size > nMAX_BYTES) {
-    try { vBlob = await resizeImage(vBlob, 4000, 0.9) } catch { throw new ApiError('Foto terlalu besar (> 10 MB) dan tidak bisa diperkecil', 400, null) }
+    try { vBlob = await resizeImage(vBlob, 3200, 0.85) } catch { throw new ApiError('Foto terlalu besar (> 10 MB) dan tidak bisa diperkecil', 400, null) }
   }
   let vErr
   for (let i = 0; i < 3; i += 1) {

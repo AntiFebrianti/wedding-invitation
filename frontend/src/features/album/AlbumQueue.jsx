@@ -10,7 +10,9 @@ export default function AlbumQueue({ aQueue, bBusy, onCancel, onDelete, onRetry 
   const nOk = aQueue.filter((x) => x.sStatus === 'ok').length
   return (
     <div className="mt-4 rounded-2xl border border-white/15 bg-white/5 p-3">
-      <p className="mb-2 text-xs text-slate-300">{nOk}/{aQueue.length} terkirim{bBusy ? ' · jangan tutup halaman ini' : ''}</p>
+      <p className="text-xs text-slate-300">{nOk}/{aQueue.length} terkirim</p>
+      {bBusy && <p className="mb-2 mt-0.5 text-[11px] text-slate-400">Foto dikirim di latar belakang. Kamu boleh lanjut memotret, asal halaman ini tidak ditutup.</p>}
+      {!bBusy && <div className="mb-2" />}
       <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
         {aQueue.map((x) => (
           <li key={x.iId} className="flex items-center gap-2.5 text-[12px]">
