@@ -1,10 +1,10 @@
 // =========================
 // MYWUDINV010 - ALBUM TAMU (admin): buka/tutup unggah, tampilkan album, link Google Drive, QR meja, moderasi foto
 // Foto disembunyikan -> hilang dari album tamu; hapus permanen (file Cloudinary ikut dihapus) hanya untuk yang tersembunyi.
+// Kartu QR meja (foto berdua + QR, A5) dan unduhan ZIP dimuat terpisah saat tombolnya ditekan.
 // =========================
 import { useEffect, useState } from 'react'
-import { Camera, Copy, Download, Eye, EyeOff, QrCode, Save, Trash2 } from 'lucide-react'
-import QRCode from 'qrcode'
+import { Camera, Copy, Download, Eye, EyeOff, FileArchive, Printer, QrCode, Save, Trash2 } from 'lucide-react'
 import { PageHead } from '../../shared/AppLayout.jsx'
 import { copyText } from '../../shared/copy.js'
 import { ago } from '../../shared/format.js'
@@ -22,14 +22,8 @@ function albumLink(sDomain) {
   return `${sHost ? `https://${sHost}` : window.location.origin}/album`
 }
 
-function SettingsCard({ vAlbum, sDomain, onSave }) {
-  const toast = useToast()
+function SettingsCard({ vAlbum, onSave }) {
   const [vUrl, setUrl] = useState({ kel: vAlbum.Urls.KELUARGA || '', tmn: vAlbum.Urls.TEMAN || '' })
-  const [sQr, setQr] = useState('')
-  const sLink = albumLink(sDomain)
-  useEffect(() => {
-    QRCode.toDataURL(sLink, { errorCorrectionLevel: 'M', margin: 2, width: 720 }).then(setQr).catch(() => setQr(''))
-  }, [sLink])
   return (
     <Card sTitle="Pengaturan album" sSub="Tamu dari link undangan otomatis masuk folder sesuai kategori (nama kategori berisi 'Keluarga' → Keluarga, lainnya → Teman). Tamu dari QR meja memilih sendiri." vIcon={Camera}>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -43,16 +37,53 @@ function SettingsCard({ vAlbum, sDomain, onSave }) {
         <Field sLabel="Link Google Drive · Teman" sHint="Kosong = tombol Drive tidak ditampilkan."><Input value={vUrl.tmn} onChange={(e) => setUrl({ ...vUrl, tmn: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
       </div>
       <div className="mt-3 flex justify-end"><Btn v="dark" bSm onClick={() => onSave({ albumKelUrl: vUrl.kel.trim(), albumTmnUrl: vUrl.tmn.trim() }, 'Link Drive disimpan')}><Save size={14} />Simpan link</Btn></div>
-      <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl bg-slate-50 p-4">
-        {sQr && <img src={sQr} alt="QR album" className="h-28 w-28 rounded-lg border border-slate-200 bg-white" />}
-        <div className="min-w-0 flex-1 basis-56 space-y-2">
-          <p className="flex items-center gap-2 text-sm font-semibold text-slate-800"><QrCode size={16} />QR untuk meja tamu</p>
+    </Card>
+  )
+}
+
+// Kartu QR meja: pratinjau + unduh PNG (A5) / PDF (A4 isi 2 kartu, ada tanda potong)
+function CardCard({ vCard, sDomain }) {
+  const toast = useToast()
+  const [sPreview, setPreview] = useState('')
+  const [sBusy, setBusy] = useState('')
+  const sLink = albumLink(sDomain)
+  useEffect(() => {
+    let bAlive = true
+    import('./albumCard.js')
+      .then(async (m) => {
+        const { vImg, vFocus } = await m.cardPhoto(vCard.Photo)
+        const c = await m.renderAlbumCard({ vCard, sLink, vImg, vFocus, nWidth: 520 })
+        if (bAlive) setPreview(c.toDataURL('image/jpeg', 0.85))
+      })
+      .catch(() => bAlive && setPreview(''))
+    return () => { bAlive = false }
+  }, [vCard, sLink])
+  const run = async (sKind) => {
+    setBusy(sKind)
+    try {
+      const m = await import('./albumCard.js')
+      await (sKind === 'pdf' ? m.downloadCardPdf(vCard, sLink) : m.downloadCardPng(vCard, sLink))
+    } catch (e) {
+      toast.error(e.message || 'Gagal membuat kartu')
+    } finally {
+      setBusy('')
+    }
+  }
+  return (
+    <Card sTitle="Kartu QR meja tamu" sSub="Foto berdua diambil dari 'Foto poster' (menu Undangan Cetak); bila kosong, foto sampul pertama. Tamu scan → langsung ke halaman unggah foto." vIcon={QrCode}>
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="w-44 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm">
+          {sPreview ? <img src={sPreview} alt="Pratinjau kartu QR" className="w-full" /> : <div className="grid aspect-[1240/1748] place-items-center text-[11px] text-slate-400">Menyiapkan…</div>}
+        </div>
+        <div className="min-w-0 flex-1 basis-56 space-y-3">
           <p className="break-all text-xs text-slate-500">{sLink}</p>
           {!sDomain && <p className="text-[11px] text-amber-600">Domain undangan belum diisi (Konten & Media): QR memakai alamat halaman ini.</p>}
           <div className="flex flex-wrap gap-2">
+            <Btn v="dark" bSm disabled={!!sBusy} onClick={() => run('pdf')}><Printer size={14} />{sBusy === 'pdf' ? 'Membuat…' : 'PDF A4 (2 kartu)'}</Btn>
+            <Btn v="soft" bSm disabled={!!sBusy} onClick={() => run('png')}><Download size={14} />{sBusy === 'png' ? 'Membuat…' : 'PNG A5'}</Btn>
             <Btn v="soft" bSm onClick={() => copyText(sLink, toast, 'Link album')}><Copy size={14} />Salin link</Btn>
-            {sQr && <a href={sQr} download="qr-album-tamu.png" className="inline-flex min-h-[36px] items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-200"><Download size={14} />Unduh QR (PNG)</a>}
           </div>
+          <p className="text-[11px] text-slate-400">Cetak di kertas tebal (art carton 260 gsm), potong, lalu pasang di standing akrilik A5 di tiap meja.</p>
         </div>
       </div>
     </Card>
@@ -61,7 +92,9 @@ function SettingsCard({ vAlbum, sDomain, onSave }) {
 
 export default function AlbumAdminPage() {
   const { vData: v, bLoading, act, reload } = useLoad('/album')
+  const toast = useToast()
   const [sShow, setShow] = useState('KELUARGA')
+  const [sZip, setZip] = useState('')
   const aAll = v?.Photos || []
   const aList = aAll.filter((x) => (sShow === 'HIDDEN' ? x.Hidden : !x.Hidden && x.Group === sShow))
   const p = usePaged(aList, 24)
@@ -73,14 +106,31 @@ export default function AlbumAdminPage() {
   const nShown = aAll.filter((x) => !x.Hidden)
   const count = (g) => nShown.filter((x) => x.Group === g).length
   const nBytes = aAll.reduce((n, x) => n + (x.Bytes || 0), 0)
+  const zip = async () => {
+    const sGroup = sShow
+    setZip('Menyiapkan…')
+    try {
+      const { downloadAlbumZip } = await import('./albumZip.js')
+      const r = await downloadAlbumZip(aList, sGroup, (n, nAll) => setZip(`${n}/${nAll} foto…`))
+      if (r) toast[r.nFail ? 'error' : 'success'](`ZIP ${vLABEL[sGroup]}: ${r.nOk} foto${r.nParts > 1 ? ` dalam ${r.nParts} file` : ''}${r.nFail ? `, ${r.nFail} gagal (unduh ulang nanti)` : ''}`)
+    } catch (e) {
+      toast.error(e.message || 'ZIP gagal dibuat')
+    } finally {
+      setZip('')
+    }
+  }
 
   return (
     <>
       <PageHead sTitle="Album Tamu" sSub={`${nShown.length} foto tampil · ${aAll.length - nShown.length} disembunyikan · ±${mb(nBytes)} di Cloudinary`} />
       <div className="space-y-6">
-        <SettingsCard key={JSON.stringify(v.Album.Urls)} vAlbum={v.Album} sDomain={v.Domain} onSave={saveCfg} />
-        <Card sTitle="Foto dari tamu" sSub="Sembunyikan foto yang tidak pantas; hapus permanen bila perlu. Arsip ke Google Drive: jalankan scripts/download_album.py setelah acara." vIcon={Eye}
-          vRight={<Btn v="soft" bSm onClick={reload}>Muat ulang</Btn>}>
+        <SettingsCard key={JSON.stringify(v.Album.Urls)} vAlbum={v.Album} onSave={saveCfg} />
+        <CardCard vCard={v.Card} sDomain={v.Domain} />
+        <Card sTitle="Foto dari tamu" sSub="Sembunyikan foto yang tidak pantas; hapus permanen bila perlu. Setelah acara: Unduh ZIP per folder, lalu unggah isinya ke Google Drive." vIcon={Eye}
+          vRight={<div className="flex flex-wrap gap-2">
+            {sShow !== 'HIDDEN' && <Btn v="dark" bSm disabled={!!sZip || !aList.length} onClick={zip}><FileArchive size={14} />{sZip || `Unduh ZIP ${vLABEL[sShow]}`}</Btn>}
+            <Btn v="soft" bSm onClick={reload}>Muat ulang</Btn>
+          </div>}>
           <div className="mb-4 max-w-md"><Segmented aOptions={[['KELUARGA', `Keluarga (${count('KELUARGA')})`], ['TEMAN', `Teman (${count('TEMAN')})`], ['HIDDEN', 'Disembunyikan']]} sValue={sShow} onChange={setShow} /></div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {p.aPage.map((x) => (

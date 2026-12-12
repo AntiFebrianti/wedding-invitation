@@ -12,7 +12,7 @@ from core.database import col
 from core.errors import AppError, bad, not_found
 from core.media import album_folder, destroy_image, image_url, sALBUM_FORMATS, sign_album, verify_upload
 from core.sequence import next_seq
-from core.timeutil import iso, now_utc
+from core.timeutil import iso, now_utc, tz_app
 from services.content.content_service import couples_out, load_config
 from services.guest.guest_service import full_name
 
@@ -24,6 +24,11 @@ rPUBLIC_ID = re.compile(r"^[A-Za-z0-9_\-/]{1,200}$")
 def album_config(vCfg: dict) -> dict:
     return {"Upload": vCfg.get("BALBUMUP") == "Y", "View": vCfg.get("BALBUMVIEW") == "Y",
             "Urls": {"KELUARGA": vCfg.get("VALBUMKELURL", ""), "TEMAN": vCfg.get("VALBUMTMNURL", "")}}
+
+
+def drive_url(vCfg: dict, sGroup: str | None) -> str:
+    """Link Google Drive untuk SATU kelompok saja (tamu Keluarga tidak menerima link folder Teman, dan sebaliknya)."""
+    return album_config(vCfg)["Urls"].get(sGroup or "", "")
 
 
 def group_of_guest(vDb, vGuest: dict) -> str:
@@ -55,28 +60,30 @@ def photo_res(v: dict, bAdmin: bool = False) -> dict:
 
 # =========================
 # PUBLIK (tanpa login)
+# Tamu dari link undangan hanya melihat folder kelompoknya sendiri (parameter g diabaikan).
+# Tamu dari QR meja melihat folder yang ia pilih.
 # =========================
 def public_album(vDb, sToken: str, sGroup: str, iBefore: int | None) -> dict:
     vCfg = load_config(vDb)
-    vAlbum = album_config(vCfg)
+    vFull = album_config(vCfg)
     vGuest = _guest(vDb, sToken)
     sMine = group_of_guest(vDb, vGuest) if vGuest else None
-    sGroup = (sGroup or "").upper() if (sGroup or "").upper() in aGROUPS else sMine
-    aPhotos, vCounts, bMore = [], {}, False
-    if vAlbum["View"]:
-        vBase = {"BHIDDEN": {"$ne": "Y"}}
-        vCounts = {g: vDb[col("TXNGPHOTOS")].count_documents({**vBase, "VGROUP": g}) for g in aGROUPS}
-        if sGroup:
-            vQuery = {**vBase, "VGROUP": sGroup, **({"IGPHOTOID": {"$lt": iBefore}} if iBefore else {})}
-            aDocs = list(vDb[col("TXNGPHOTOS")].find(vQuery).sort("IGPHOTOID", -1).limit(nPAGE + 1))
-            bMore = len(aDocs) > nPAGE
-            aPhotos = [photo_res(v) for v in aDocs[:nPAGE]]
+    sGroup = sMine or ((sGroup or "").upper() if (sGroup or "").upper() in aGROUPS else None)
+    vAlbum = {"Upload": vFull["Upload"], "View": vFull["View"], "DriveUrl": drive_url(vCfg, sGroup)}
+    aPhotos, nCount, bMore = [], 0, False
+    if vAlbum["View"] and sGroup:
+        vBase = {"BHIDDEN": {"$ne": "Y"}, "VGROUP": sGroup}
+        nCount = vDb[col("TXNGPHOTOS")].count_documents(vBase)
+        vQuery = {**vBase, **({"IGPHOTOID": {"$lt": iBefore}} if iBefore else {})}
+        aDocs = list(vDb[col("TXNGPHOTOS")].find(vQuery).sort("IGPHOTOID", -1).limit(nPAGE + 1))
+        bMore = len(aDocs) > nPAGE
+        aPhotos = [photo_res(v) for v in aDocs[:nPAGE]]
     vCouples = couples_out(vDb)
     return {
         "Album": vAlbum, "Hashtag": vCfg.get("VHASHTAG", ""),
         "Couple": {"Bride": vCouples["BRIDE"].get("NickName", ""), "Groom": vCouples["GROOM"].get("NickName", "")},
         "Guest": {"Name": full_name(vGuest), "Group": sMine} if vGuest else None,
-        "Group": sGroup, "Photos": aPhotos, "Counts": vCounts, "More": bMore,
+        "Group": sGroup, "Photos": aPhotos, "Count": nCount, "More": bMore,
     }
 
 
@@ -105,6 +112,8 @@ def add_photo(vDb, vBody: dict) -> dict:
     if vOld:
         return photo_res(vOld)
     vGuest = _guest(vDb, vBody.get("token"))
+    if vGuest and group_of_guest(vDb, vGuest) != sGroup:
+        raise bad("Folder tidak sesuai dengan tamu")
     sName = full_name(vGuest) if vGuest else str(vBody.get("name") or "").strip()[:40]
     vDoc = {"IGPHOTOID": next_seq(vDb, "SE_TXNGPHOTOS"), "VGROUP": sGroup, "VPUBID": sPublicId,
             "VURL": image_url(sPublicId, sVersion, sFormat), "IWIDTH": int(vBody.get("width") or 0) or None,
@@ -120,7 +129,13 @@ def add_photo(vDb, vBody: dict) -> dict:
 def admin_album(vDb) -> dict:
     vCfg = load_config(vDb)
     aDocs = vDb[col("TXNGPHOTOS")].find({}).sort("IGPHOTOID", -1)
-    return {"Album": album_config(vCfg), "Domain": vCfg.get("VDOMAIN", ""), "Photos": [photo_res(v, True) for v in aDocs]}
+    vCouples = couples_out(vDb)
+    # Data kartu QR meja (foto berdua + nama + tanggal)
+    aCover = vCfg.get("ACOVERURLS") or []
+    vCard = {"Bride": vCouples["BRIDE"].get("NickName", ""), "Groom": vCouples["GROOM"].get("NickName", ""),
+             "Photo": vCfg.get("VPOSTERPHOTO") or (aCover[0] if aCover else ""), "Hashtag": vCfg.get("VHASHTAG", ""),
+             "EventDate": vCfg["DEVENTDT"].astimezone(tz_app()).date().isoformat() if vCfg.get("DEVENTDT") else None}
+    return {"Album": album_config(vCfg), "Domain": vCfg.get("VDOMAIN", ""), "Card": vCard, "Photos": [photo_res(v, True) for v in aDocs]}
 
 
 def set_hidden(vDb, vUser: dict, iPhotoId: int, bHidden: bool) -> dict:

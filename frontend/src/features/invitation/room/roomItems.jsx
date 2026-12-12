@@ -4,14 +4,14 @@
 // Isi jendela memakai bagian undangan versi biasa (satu sumber data, RSVP tercatat di tempat yang sama).
 // Ganti gambar ruangan = cukup sesuaikan angka kotak & label di sini.
 // =========================
-import { Closing, Gallery, Hadith, Stories } from '../InvitationBottom.jsx'
+import { AlbumSec, Closing, Gallery, Hadith, Stories } from '../InvitationBottom.jsx'
 import { CoupleSec, EventSec, LiveSec, Opening } from '../InvitationTop.jsx'
 import { useInv } from '../motion.jsx'
 import { Gifts, Rsvp } from '../RsvpGift.jsx'
 
 // sId, label di ruangan, judul jendela, kotak [kiri, atas, lebar, tinggi] %, posisi label [x, y] %
 export const aROOM_ITEMS = [
-  { sId: 'gallery', sLabel: 'Galeri', sTitle: 'Galeri Kami', aBox: [33.5, 25, 32.5, 11.8], aLbl: [50, 36.6] },
+  { sId: 'gallery', sLabel: 'Galeri', sTitle: 'Galeri & Album Tamu', aBox: [33.5, 25, 32.5, 11.8], aLbl: [50, 36.6] },
   { sId: 'open', sLabel: 'Sambutan', sTitle: 'Sambutan', aBox: [5.5, 38.5, 22.5, 22.5], aLbl: [17.6, 60.4] },
   { sId: 'couple', sLabel: 'Tentang Kami', sTitle: 'Tentang Kami', aBox: [31.5, 38.8, 37, 20.6], aLbl: [50, 60.4] },
   { sId: 'event', sLabel: 'Waktu & Tempat', sTitle: 'Waktu & Tempat', aBox: [71.5, 38.6, 24, 26.4], aLbl: [83.4, 60.4] },
@@ -28,7 +28,8 @@ export function RoomContent({ sId }) {
   switch (sId) {
     case 'open': return <><Opening /><Hadith /><Closing /></>
     case 'couple': return <CoupleSec />
-    case 'gallery': return vInv.Photos.length ? <Gallery /> : empty('Foto segera hadir.')
+    // Album foto tamu digabung ke benda Galeri (tanpa gambar baru di ruangan)
+    case 'gallery': return <>{vInv.Photos.length ? <Gallery /> : empty('Foto segera hadir.')}<AlbumSec /></>
     case 'event': return <><EventSec /><LiveSec /></>
     case 'story': return vInv.Stories.length ? <Stories /> : empty('Kisah kami segera hadir.')
     case 'rsvp': return <Rsvp />

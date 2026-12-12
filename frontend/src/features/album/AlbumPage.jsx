@@ -4,9 +4,11 @@
 // - /album/:sToken   : dari link undangan -> folder otomatis sesuai kategori tamu, nama tamu ikut tercatat
 // - Ambil Foto (kamera HP) / Pilih dari Galeri -> antrean unggah dengan progres & coba lagi
 // - Album di aplikasi tampil bila admin mengaktifkan "lihat album"; link Google Drive selalu tampil bila diisi
+// - Tamu hanya melihat folder kelompoknya (Keluarga tidak melihat album Teman, dan sebaliknya)
+// - Dipakai juga di dalam undangan (AlbumView + onClose): tampil di bingkai HP dengan tombol tutup
 // =========================
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, CheckCircle2, FolderOpen, ImagePlus, Loader2, RotateCw, TriangleAlert } from 'lucide-react'
+import { Camera, CheckCircle2, FolderOpen, ImagePlus, Loader2, RotateCw, TriangleAlert, X } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { apiFetch } from '../../shared/api.service.js'
 import { safeHref } from '../../shared/format.js'
@@ -20,12 +22,25 @@ const store = (k, v) => { try { localStorage.setItem(k, v) } catch { /* mode pri
 const read = (k) => { try { return localStorage.getItem(k) || '' } catch { return '' } }
 const nPARALLEL = 2
 
-function Shell({ children }) {
-  return <div className="min-h-full bg-[#050a14] bg-[radial-gradient(circle_at_20%_10%,rgba(29,78,216,.35),transparent_55%)] px-4 pb-10 pt-8 font-jakarta text-white"><div className="mx-auto max-w-md">{children}</div></div>
+function Shell({ onClose, children }) {
+  return (
+    <div className="min-h-full bg-[#050a14] bg-[radial-gradient(circle_at_20%_10%,rgba(29,78,216,.35),transparent_55%)] px-4 pb-10 pt-8 font-jakarta text-white">
+      {onClose && (
+        <div className="sticky top-0 z-20 -mx-4 -mt-8 mb-4 flex justify-end bg-gradient-to-b from-[#050a14] to-transparent px-3 pb-3 pt-9">
+          <button onClick={onClose} aria-label="Tutup album" title="Tutup album" className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-white backdrop-blur-md hover:bg-blue-600"><X size={17} /></button>
+        </div>
+      )}
+      <div className="mx-auto max-w-md">{children}</div>
+    </div>
+  )
 }
 
 export default function AlbumPage() {
   const { sToken = '' } = useParams()
+  return <AlbumView sToken={sToken} />
+}
+
+export function AlbumView({ sToken = '', onClose }) {
   const [v, setV] = useState(null)
   const [sError, setError] = useState('')
   const [sGroup, setGroup] = useState(() => read(sKEY_GROUP))
@@ -93,14 +108,17 @@ export default function AlbumPage() {
   const retry = (x) => setQueue((a) => { const aAll = a.map((y) => (y.iId === x.iId ? { ...y, sStatus: 'wait', sErr: '' } : y)); setTimeout(() => pump(aAll)); return aAll })
   const pick = (s) => { setGroup(s); store(sKEY_GROUP, s); load(s) }
 
-  if (sError && !v) return <Shell><p className="pt-20 text-center text-sm text-slate-300">{sError}</p></Shell>
-  if (!v) return <Shell><p className="pt-20 text-center text-sm text-slate-400">Memuat album…</p></Shell>
+  // Tutup album (versi di dalam undangan): unggahan yang belum selesai ikut terhenti
+  const close = onClose && (() => (!bBusy || window.confirm('Unggahan belum selesai. Tutup album?')) && onClose())
+
+  if (sError && !v) return <Shell onClose={close}><p className="pt-20 text-center text-sm text-slate-300">{sError}</p></Shell>
+  if (!v) return <Shell onClose={close}><p className="pt-20 text-center text-sm text-slate-400">Memuat album…</p></Shell>
 
   const { Album: a, Guest: g } = v
-  const aDrive = ['KELUARGA', 'TEMAN'].filter((k) => safeHref(a.Urls[k]))
+  const sDrive = safeHref(a.DriveUrl)
   const nOk = aQueue.filter((x) => x.sStatus === 'ok').length
   return (
-    <Shell>
+    <Shell onClose={close}>
       <header className="text-center">
         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">Album Foto Tamu</span>
         <h1 className="mt-1 font-display text-[32px] font-bold leading-tight">{v.Couple.Bride} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {v.Couple.Groom}</h1>
@@ -152,26 +170,15 @@ export default function AlbumPage() {
         <p className="mt-5 rounded-2xl border border-white/15 bg-white/5 p-4 text-center text-xs text-slate-300">Unggah foto dibuka saat acara berlangsung.</p>
       )}
 
-      {/* Album lengkap di Google Drive */}
-      {!!aDrive.length && (
-        <section className="mt-6 text-center">
-          <p className="mb-2 text-xs text-slate-300">Album lengkap (Google Drive)</p>
-          <div className={`grid gap-2 ${aDrive.length > 1 ? 'grid-cols-2' : ''}`}>
-            {aDrive.map((k) => <a key={k} href={a.Urls[k]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 py-2.5 text-xs font-semibold hover:bg-white/20"><FolderOpen size={15} />{vLABEL[k]}</a>)}
-          </div>
-        </section>
+      {/* Album lengkap di Google Drive (hanya folder kelompok tamu) */}
+      {sDrive && (
+        <a href={sDrive} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 py-3 text-sm font-semibold hover:bg-white/20"><FolderOpen size={16} />Google Drive Gallery</a>
       )}
 
       {/* Album di aplikasi */}
       {a.View && (
         <section className="mt-7">
-          <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-white/10 p-1">
-            {['KELUARGA', 'TEMAN'].map((k) => (
-              <button key={k} onClick={() => load(k)} className={`rounded-xl py-2 text-xs font-semibold ${v.Group === k ? 'bg-white text-slate-900' : 'text-slate-300'}`}>
-                {vLABEL[k]} ({v.Counts?.[k] ?? 0})
-              </button>
-            ))}
-          </div>
+          {v.Group && <p className="mb-3 text-center text-xs text-slate-300">Foto tamu · {vLABEL[v.Group]} ({v.Count})</p>}
           {v.Group ? <AlbumGrid aPhotos={aPhotos} bMore={bMore} bLoading={bLoading} onMore={() => load(v.Group, aPhotos[aPhotos.length - 1]?.PhotoId)} />
             : <p className="py-8 text-center text-sm text-slate-400">Pilih folder untuk melihat foto.</p>}
         </section>

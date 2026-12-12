@@ -2,7 +2,7 @@
 // UNDANGAN BAGIAN BAWAH: kisah, galeri (kolase 6/halaman + lightbox), RSVP & ucapan, hadits, wedding gift, album tamu, penutup
 // Urutan sesuai keputusan: hadits setelah RSVP, sebelum gift.
 // =========================
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Camera, ChevronLeft, ChevronRight, FolderOpen } from 'lucide-react'
 import { safeHref } from '../../shared/format.js'
 import { cdn } from '../../shared/media.js'
@@ -11,6 +11,9 @@ import { MonogramMark } from '../../shared/ui.jsx'
 import { Eye, H2 } from './InvitationTop.jsx'
 import { BlurImg, InFrame, Reveal, useInv } from './motion.jsx'
 import { Gifts, Head, Rsvp } from './RsvpGift.jsx'
+
+// Album tamu dimuat hanya saat dibuka (kode unggah tidak memperberat undangan)
+const AlbumView = lazy(() => import('../album/AlbumPage.jsx').then((m) => ({ default: m.AlbumView })))
 
 // Pola kolase per 6 foto: 1 besar melebar, 1 tinggi, 2 kecil, 2 tinggi
 const aBENTO = ['col-span-2 row-span-2', 'row-span-2', '', '', 'row-span-2', 'row-span-2']
@@ -88,33 +91,40 @@ export function Hadith() {
   )
 }
 
-// ALBUM FOTO TAMU: tombol ke /album/:token (folder otomatis sesuai kategori tamu) + link Google Drive
+// ALBUM FOTO TAMU: dibuka di dalam bingkai HP (tombol X untuk menutup), folder otomatis sesuai kategori tamu.
+// Link Google Drive hanya untuk folder kelompok tamu ini (Guest.AlbumDriveUrl).
 export function AlbumSec() {
   const { vInv, sToken } = useInv()
+  const [bOpen, setOpen] = useState(false)
   const { Config: c, Guest: g } = vInv
-  const vUrls = { KELUARGA: safeHref(c.AlbumKelUrl), TEMAN: safeHref(c.AlbumTmnUrl) }
-  // Folder milik tamu ditampilkan lebih dulu
-  const aDrive = [g.AlbumGroup, g.AlbumGroup === 'KELUARGA' ? 'TEMAN' : 'KELUARGA'].filter((k) => vUrls[k])
-  if (!c.AlbumUpload && !c.AlbumView && !aDrive.length) return null
+  const sDrive = safeHref(g.AlbumDriveUrl)
+  if (!c.AlbumUpload && !c.AlbumView && !sDrive) return null
   return (
     <section data-bg="1" className="g-sec px-5 py-8 text-center">
       <Head sEye="Shared Album" sTitle="Album Foto Tamu" sSub={c.AlbumUpload ? 'Abadikan momen dari sudut pandangmu. Foto langsung masuk album kami dalam kualitas asli.' : 'Lihat foto-foto acara dari para tamu.'} />
       <Reveal>
-        {(c.AlbumUpload || c.AlbumView) && (
-          <a href={`/album/${encodeURIComponent(sToken)}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-sky-500/25 hover:bg-sky-600">
-            <Camera size={15} />{c.AlbumUpload ? 'Unggah & lihat foto' : 'Lihat album'}
-          </a>
-        )}
-        {!!aDrive.length && (
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            {aDrive.map((k) => (
-              <a key={k} href={vUrls[k]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-semibold text-white hover:bg-white/20">
-                <FolderOpen size={13} />Google Drive · {k === 'KELUARGA' ? 'Keluarga' : 'Teman'}
-              </a>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-col items-center gap-2.5">
+          {(c.AlbumUpload || c.AlbumView) && (
+            <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-sky-500/25 hover:bg-sky-600">
+              <Camera size={15} />{c.AlbumUpload ? 'Unggah & lihat foto' : 'Lihat album'}
+            </button>
+          )}
+          {sDrive && (
+            <a href={sDrive} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-semibold text-white hover:bg-white/20">
+              <FolderOpen size={13} />Google Drive Gallery
+            </a>
+          )}
+        </div>
       </Reveal>
+      {bOpen && (
+        <InFrame>
+          <div className="phone-scr absolute inset-0 z-[70] overflow-y-auto text-left">
+            <Suspense fallback={<div className="grid h-full place-items-center bg-[#050a14] text-xs text-slate-400">Memuat album…</div>}>
+              <AlbumView sToken={sToken} onClose={() => setOpen(false)} />
+            </Suspense>
+          </div>
+        </InFrame>
+      )}
     </section>
   )
 }

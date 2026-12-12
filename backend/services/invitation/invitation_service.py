@@ -9,7 +9,7 @@ from core.database import col
 from core.errors import AppError, bad, not_found
 from core.mapper import to_res
 from core.timeutil import now_utc
-from services.album.album_service import group_of_guest
+from services.album.album_service import drive_url, group_of_guest
 from services.content import content_defaults as dft
 from services.content.content_service import couples_out, load_config
 from services.gift.gift_service import accounts_out, addresses_out
@@ -28,8 +28,7 @@ aPUBLIC_CONFIG = [
     ("coverUrls", "ACOVERURLS", "a"), ("bgUrls", "ABGURLS", "a"), ("musicVol", "NMUSICVOL", "i"),
     ("animMode", "VANIMMODE", "s"), ("glassMode", "VGLASSMODE", "s"), ("archived", "BARCHIVED", "b"),
     ("roomMode", "BROOMMODE", "b"),
-    ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"),
-    ("albumKelUrl", "VALBUMKELURL", "s"), ("albumTmnUrl", "VALBUMTMNURL", "s"),
+    ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"),   # link Drive per tamu: Guest.AlbumDriveUrl
 ]
 
 
@@ -70,6 +69,7 @@ def _guest_public(vDb, vGuest: dict, sRespKey: str = "") -> dict:
     vOut = {"FullName": full_name(vGuest), "Vip": vGuest.get("BVIP") == "Y", "Religion": vGuest.get("VRELIGION", "MUSLIM"),
             "MaxPax": vGuest.get("IMAXPAX", 1), "RsvpStatus": vGuest.get("VRSVPSTAT"), "RsvpPax": vGuest.get("IRSVPPAX") or 0,
             "IsGroup": is_group(vGuest), "AlbumGroup": group_of_guest(vDb, vGuest)}
+    vOut["AlbumDriveUrl"] = drive_url(load_config(vDb), vOut["AlbumGroup"])   # hanya folder kelompok tamu ini
     if vOut["IsGroup"]:
         vStat = group_stats(vDb, [vGuest["IGUESTID"]])[vGuest["IGUESTID"]]
         vMine = my_response(vDb, vGuest, sRespKey)
