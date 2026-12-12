@@ -8,6 +8,7 @@
 import hashlib
 import re
 import secrets
+from datetime import timedelta
 
 from core.audit import write_audit
 from core.database import col
@@ -19,18 +20,43 @@ from services.content.content_service import couples_out, load_config
 from services.guest.guest_service import full_name
 
 aGROUPS = ("KELUARGA", "TEMAN")
+nDRIVE_DAYS = 30   # album Google Drive dapat dilihat H+1 s/d H+30
 nPAGE = 60
 rPUBLIC_ID = re.compile(r"^[A-Za-z0-9_\-/]{1,200}$")
 
 
 def album_config(vCfg: dict) -> dict:
     return {"Upload": vCfg.get("BALBUMUP") == "Y", "View": vCfg.get("BALBUMVIEW") == "Y",
-            "Urls": {"KELUARGA": vCfg.get("VALBUMKELURL", ""), "TEMAN": vCfg.get("VALBUMTMNURL", "")}}
+            "Urls": {"KELUARGA": vCfg.get("VALBUMKELURL", ""), "TEMAN": vCfg.get("VALBUMTMNURL", "")},
+            "DriveMode": vCfg.get("VALBUMDRIVE") or "AUTO", "DriveState": drive_state(vCfg)["State"]}
 
 
-def drive_url(vCfg: dict, sGroup: str | None) -> str:
-    """Link Google Drive untuk SATU kelompok saja (tamu Keluarga tidak menerima link folder Teman, dan sebaliknya)."""
-    return album_config(vCfg)["Urls"].get(sGroup or "", "")
+def drive_state(vCfg: dict) -> dict:
+    """
+    Status tombol Google Drive (dihitung di server, zona waktu acara):
+    - AUTO   : SOON sebelum H+1 (atau tanggal acara kosong), OPEN H+1 s/d H+30, CLOSED sesudahnya
+    - OPEN   : dibuka manual oleh admin;  CLOSED : ditutup manual
+    """
+    sMode = vCfg.get("VALBUMDRIVE") or "AUTO"
+    dEvent = vCfg["DEVENTDT"].astimezone(tz_app()).date() if vCfg.get("DEVENTDT") else None
+    dFrom = dEvent + timedelta(days=1) if dEvent else None
+    dTo = dEvent + timedelta(days=nDRIVE_DAYS) if dEvent else None
+    if sMode in ("OPEN", "CLOSED"):
+        sState = sMode
+    elif not dEvent or now_utc().astimezone(tz_app()).date() < dFrom:
+        sState = "SOON"
+    else:
+        sState = "OPEN" if now_utc().astimezone(tz_app()).date() <= dTo else "CLOSED"
+    return {"State": sState, "From": dFrom.isoformat() if dFrom else None, "To": dTo.isoformat() if dTo else None}
+
+
+def drive_info(vCfg: dict, sGroup: str | None) -> dict | None:
+    """Tombol Drive untuk SATU kelompok saja. Link hanya dikirim saat OPEN (sebelumnya tombol tampil nonaktif)."""
+    sUrl = album_config(vCfg)["Urls"].get(sGroup or "", "")
+    if not sUrl:
+        return None
+    vState = drive_state(vCfg)
+    return {**vState, "Url": sUrl if vState["State"] == "OPEN" else ""}
 
 
 def group_of_guest(vDb, vGuest: dict) -> str:
@@ -79,7 +105,7 @@ def public_album(vDb, sToken: str, sGroup: str, iBefore: int | None) -> dict:
     vGuest = _guest(vDb, sToken)
     sMine = group_of_guest(vDb, vGuest) if vGuest else None
     sGroup = sMine or ((sGroup or "").upper() if (sGroup or "").upper() in aGROUPS else None)
-    vAlbum = {"Upload": vFull["Upload"], "View": vFull["View"], "DriveUrl": drive_url(vCfg, sGroup)}
+    vAlbum = {"Upload": vFull["Upload"], "View": vFull["View"], "Drive": drive_info(vCfg, sGroup)}
     aPhotos, nCount, bMore = [], 0, False
     if vAlbum["View"] and sGroup:
         vBase = {"BHIDDEN": {"$ne": "Y"}, "VGROUP": sGroup}

@@ -15,6 +15,7 @@ import { api, useLoad } from '../../shared/useLoad.js'
 import { original, thumb } from './albumUpload.js'
 
 const vLABEL = { KELUARGA: 'Keluarga', TEMAN: 'Teman' }
+const vSTATE = { SOON: 'nonaktif (menunggu H+1)', OPEN: 'aktif', CLOSED: 'ditutup' }
 const mb = (n) => `${((n || 0) / 1048576).toFixed(1)} MB`
 
 function albumLink(sDomain) {
@@ -33,9 +34,12 @@ function SettingsCard({ vAlbum, onSave }) {
         <Field sLabel="Album terlihat di aplikasi" sHint="Mati = tamu hanya bisa mengunggah (dan melihat link Google Drive bila diisi).">
           <Segmented aOptions={[[true, 'Tampil'], [false, 'Sembunyi']]} sValue={vAlbum.View} onChange={(b) => onSave({ albumView: b })} />
         </Field>
-        <Field sLabel="Link Google Drive · Keluarga" sHint="Akses folder: Siapa saja yang memiliki link → Pelihat. Tombol Drive tampil ke tamu otomatis H+1 s/d H+30 (tanggal acara wajib diisi)."><Input value={vUrl.kel} onChange={(e) => setUrl({ ...vUrl, kel: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
-        <Field sLabel="Link Google Drive · Teman" sHint="Setelah H+30 tombol hilang, tapi link lama tetap bisa dibuka: ubah akses folder ke 'Dibatasi' bila ingin ditutup."><Input value={vUrl.tmn} onChange={(e) => setUrl({ ...vUrl, tmn: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
+        <Field sLabel="Link Google Drive · Keluarga" sHint="Akses folder: Siapa saja yang memiliki link → Pelihat."><Input value={vUrl.kel} onChange={(e) => setUrl({ ...vUrl, kel: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
+        <Field sLabel="Link Google Drive · Teman" sHint="Kosong = tombol Drive tidak ditampilkan."><Input value={vUrl.tmn} onChange={(e) => setUrl({ ...vUrl, tmn: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
       </div>
+      <div className="mt-5 max-w-xl"><Field sLabel="Tombol Google Drive untuk tamu" sHint={`Saat ini: ${vSTATE[vAlbum.DriveState]}. Otomatis = aktif H+1 s/d H+30 (tanggal acara wajib diisi); sebelum itu tampil nonaktif dengan keterangan. Setelah ditutup, link yang sudah disimpan tamu tetap bisa dibuka: ubah akses folder ke 'Dibatasi' bila perlu.`}>
+        <Segmented aOptions={[['AUTO', 'Otomatis'], ['OPEN', 'Buka sekarang'], ['CLOSED', 'Tutup']]} sValue={vAlbum.DriveMode} onChange={(s) => onSave({ albumDrive: s })} />
+      </Field></div>
       <div className="mt-3 flex justify-end"><Btn v="dark" bSm onClick={() => onSave({ albumKelUrl: vUrl.kel.trim(), albumTmnUrl: vUrl.tmn.trim() }, 'Link Drive disimpan')}><Save size={14} />Simpan link</Btn></div>
     </Card>
   )

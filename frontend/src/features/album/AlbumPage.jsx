@@ -8,11 +8,11 @@
 // - Dipakai juga di dalam undangan (AlbumView + onClose): tampil di bingkai HP dengan tombol tutup
 // =========================
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, FolderOpen, ImagePlus, X } from 'lucide-react'
+import { Camera, ImagePlus, X } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { apiFetch } from '../../shared/api.service.js'
-import { safeHref } from '../../shared/format.js'
-import { dateLabel, driveWindow, sDRIVE_NOTE } from './albumDates.js'
+import { dateLabel } from './albumDates.js'
+import DriveLink from './DriveLink.jsx'
 import AlbumGrid from './AlbumGrid.jsx'
 import AlbumQueue from './AlbumQueue.jsx'
 import { deleteOwn, hasKey, uploadAlbumPhoto } from './albumUpload.js'
@@ -138,8 +138,6 @@ export function AlbumView({ sToken = '', onClose }) {
   if (!v) return <Shell onClose={close}><p className="pt-20 text-center text-sm text-slate-400">Memuat album…</p></Shell>
 
   const { Album: a, Guest: g } = v
-  const vWin = driveWindow(v.EventDate)
-  const sDrive = vWin?.bOpen ? safeHref(a.DriveUrl) : ''   // tombol Drive hanya H+1 s/d H+30 (tanggal acara wajib diisi)
   return (
     <Shell onClose={close}>
       <header className="text-center">
@@ -178,10 +176,7 @@ export function AlbumView({ sToken = '', onClose }) {
       )}
 
       {/* Album lengkap di Google Drive (hanya folder kelompok tamu) */}
-      {sDrive && (
-        <a href={sDrive} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 py-3 text-sm font-semibold hover:bg-white/20"><FolderOpen size={16} />Google Drive Gallery</a>
-      )}
-      {safeHref(a.DriveUrl) && vWin && <p className={`${sDrive ? 'mt-2' : 'mt-6'} text-center text-[11px] leading-relaxed text-slate-400`}>{sDRIVE_NOTE}<br />({vWin.sRange})</p>}
+      <DriveLink vDrive={a.Drive} />
 
       {/* Album di aplikasi */}
       {a.View && (

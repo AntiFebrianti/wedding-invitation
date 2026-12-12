@@ -3,9 +3,8 @@
 // Urutan sesuai keputusan: hadits setelah RSVP, sebelum gift.
 // =========================
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Camera, ChevronLeft, ChevronRight, FolderOpen } from 'lucide-react'
-import { safeHref } from '../../shared/format.js'
-import { driveWindow, sDRIVE_NOTE } from '../album/albumDates.js'
+import { Camera, ChevronLeft, ChevronRight } from 'lucide-react'
+import DriveLink from '../album/DriveLink.jsx'
 import { cdn } from '../../shared/media.js'
 import { PagerBar, usePaged } from '../../shared/Paged.jsx'
 import { MonogramMark } from '../../shared/ui.jsx'
@@ -93,15 +92,12 @@ export function Hadith() {
 }
 
 // ALBUM FOTO TAMU: dibuka di dalam bingkai HP (tombol X untuk menutup), folder otomatis sesuai kategori tamu.
-// Link Google Drive hanya untuk folder kelompok tamu ini (Guest.AlbumDriveUrl).
+// Tombol Google Drive hanya untuk folder kelompok tamu ini (Guest.AlbumDrive); nonaktif sebelum H+1.
 export function AlbumSec() {
   const { vInv, sToken } = useInv()
   const [bOpen, setOpen] = useState(false)
   const { Config: c, Guest: g } = vInv
-  const sDriveUrl = safeHref(g.AlbumDriveUrl)
-  const vWin = driveWindow(c.EventDate)
-  const sDrive = vWin?.bOpen ? sDriveUrl : ''   // tombol Drive hanya H+1 s/d H+30 (tanggal acara wajib diisi)
-  if (!c.AlbumUpload && !c.AlbumView && !sDrive) return null
+  if (!c.AlbumUpload && !c.AlbumView && !g.AlbumDrive) return null
   return (
     <section data-bg="1" className="g-sec px-5 py-8 text-center">
       <Head sEye="Shared Album" sTitle="Album Foto Tamu" sSub={c.AlbumUpload ? 'Abadikan momen dari sudut pandangmu dan bagikan langsung ke album kami.' : 'Lihat foto-foto acara dari para tamu.'} />
@@ -112,12 +108,7 @@ export function AlbumSec() {
               <Camera size={15} />{c.AlbumUpload ? 'Unggah & lihat foto' : 'Lihat album'}
             </button>
           )}
-          {sDrive && (
-            <a href={sDrive} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-semibold text-white hover:bg-white/20">
-              <FolderOpen size={13} />Google Drive Gallery
-            </a>
-          )}
-          {sDriveUrl && vWin && <p className="max-w-[260px] text-[11px] leading-relaxed text-slate-400">{sDRIVE_NOTE} ({vWin.sRange}).</p>}
+          <DriveLink vDrive={g.AlbumDrive} bPill />
         </div>
       </Reveal>
       {bOpen && (
