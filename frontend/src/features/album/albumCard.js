@@ -129,15 +129,67 @@ function save(sHref, sName) {
   document.body.appendChild(a); a.click(); a.remove()
 }
 
-export async function downloadCardPng(vCard, sLink) {
+// Ukuran cetak (rasio kartu = rasio kertas seri A). nPx = lebar gambar 300 dpi.
+//   A6x4 : 4 kartu meja per A4 (standing akrilik A6)    A5x2 : 2 kartu per A4 mendatar
+//   A4   : 1 poster per A4 (printer rumah, margin 8 mm)  A3   : poster A3 tanpa margin (percetakan)
+const vPX = { A6x4: 1240, A5x2: 1748, A4: 2480, A3: 3508 }
+
+export async function downloadCardPng(vCard, sLink, sSize = 'A5x2') {
   const { vImg, vFocus } = await cardPhoto(vCard.Photo)
-  const c = await renderAlbumCard({ vCard, sLink, vImg, vFocus, nWidth: 1748 })
-  save(c.toDataURL('image/png'), 'kartu-qr-album-A5.png')
+  const c = await renderAlbumCard({ vCard, sLink, vImg, vFocus, nWidth: vPX[sSize] })
+  const sName = sSize.slice(0, 2)
+  // A3 cukup besar: JPEG 95% (file jauh lebih kecil dari PNG, kualitas cetak sama)
+  if (sSize === 'A3') save(c.toDataURL('image/jpeg', 0.95), `poster-qr-album-${sName}.jpg`)
+  else save(c.toDataURL('image/png'), `kartu-qr-album-${sName}.png`)
+  c.width = 0
 }
 
-// A4 mendatar berisi 2 kartu A5 (tanda potong dari modul Undangan Cetak)
-export async function downloadCardPdf(vCard, sLink) {
+function marks(vPdf, x, y, w, h) {
+  vPdf.setDrawColor(150); vPdf.setLineWidth(0.15)
+  for (const [cx, cy, dx, dy] of [[x, y, -1, -1], [x + w, y, 1, -1], [x, y + h, -1, 1], [x + w, y + h, 1, 1]]) {
+    vPdf.line(cx + dx, cy, cx + dx * 4, cy)
+    vPdf.line(cx, cy + dy, cx, cy + dy * 4)
+  }
+}
+
+export async function downloadCardPdf(vCard, sLink, sSize = 'A5x2') {
   const { vImg, vFocus } = await cardPhoto(vCard.Photo)
-  const vPdf = await buildPosterPdf([1, 2], 'A5x2', (_, nPx) => renderAlbumCard({ vCard, sLink, vImg, vFocus, nWidth: nPx }))
-  vPdf.save('kartu-qr-album-A4-isi-2.pdf')
+  const render = (nPx) => renderAlbumCard({ vCard, sLink, vImg, vFocus, nWidth: nPx })
+  if (sSize === 'A5x2') {
+    const vPdf = await buildPosterPdf([1, 2], 'A5x2', (_, nPx) => render(nPx))
+    vPdf.save('kartu-qr-album-A5-isi-2.pdf')
+    return
+  }
+  const { jsPDF } = await import('jspdf')
+  const nRatio = H / W
+  const c = await render(vPX[sSize])
+  const sImg = c.toDataURL('image/jpeg', 0.92)
+  c.width = 0
+  if (sSize === 'A6x4') {
+    const vPdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true })
+    const nW = 97
+    const nH = nW * nRatio
+    for (let i = 0; i < 4; i += 1) {
+      const x = (i % 2) * 105 + (105 - nW) / 2
+      const y = Math.floor(i / 2) * 148.5 + (148.5 - nH) / 2
+      vPdf.addImage(sImg, 'JPEG', x, y, nW, nH, 'kartu', 'FAST')
+      marks(vPdf, x, y, nW, nH)
+    }
+    vPdf.setDrawColor(190); vPdf.setLineWidth(0.1); vPdf.setLineDashPattern([1.5, 1.5], 0)
+    vPdf.line(105, 2, 105, 295); vPdf.line(2, 148.5, 208, 148.5)
+    vPdf.save('kartu-meja-qr-album-A6-isi-4.pdf')
+    return
+  }
+  const bA3 = sSize === 'A3'
+  const vPdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: bA3 ? 'a3' : 'a4', compress: true })
+  const nPageW = bA3 ? 297 : 210
+  const nPageH = bA3 ? 420 : 297
+  const nMargin = bA3 ? 0 : 8
+  const nW = Math.min(nPageW - nMargin * 2, (nPageH - nMargin * 2) / nRatio)
+  const nH = nW * nRatio
+  const x = (nPageW - nW) / 2
+  const y = (nPageH - nH) / 2
+  vPdf.addImage(sImg, 'JPEG', x, y, nW, nH, undefined, 'FAST')
+  if (!bA3) marks(vPdf, x, y, nW, nH)
+  vPdf.save(`poster-qr-album-${sSize}.pdf`)
 }

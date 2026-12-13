@@ -1,5 +1,5 @@
 // =========================
-// DASHBOARD ADMIN (/admin/*): login + 10 menu MYWUDINV001-010
+// DASHBOARD ADMIN (/admin/*): login + 11 menu MYWUDINV001-011
 // Undangan Cetak dimuat terpisah (font poster, QR & PDF cukup besar, hanya diunduh saat menu dibuka)
 // =========================
 import { lazy, Suspense } from 'react'
@@ -18,6 +18,7 @@ import GiftsPage from './features/gifts/GiftsPage.jsx'
 import WishesPage from './features/wishes/WishesPage.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
 import AlbumAdminPage from './features/album/AlbumAdminPage.jsx'
+import GiftLogPage from './features/giftlog/GiftLogPage.jsx'
 import { Spinner } from './shared/ui.jsx'
 
 const PrintPage = lazy(() => import('./features/print/PrintPage.jsx'))
@@ -32,6 +33,7 @@ const vPAGES = {
   '/admin/gifts': <GiftsPage />,
   '/admin/wishes': <WishesPage />,
   '/admin/album': <AlbumAdminPage />,
+  '/admin/giftlog': <GiftLogPage />,
   '/admin/settings': <SettingsPage />,
 }
 

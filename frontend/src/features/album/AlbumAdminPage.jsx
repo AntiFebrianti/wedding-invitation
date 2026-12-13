@@ -16,6 +16,14 @@ import AlbumLightbox from './AlbumLightbox.jsx'
 import { original, thumb } from './albumUpload.js'
 
 const vLABEL = { KELUARGA: 'Keluarga', TEMAN: 'Teman' }
+// Ukuran kartu QR (nilai = ukuran di albumCard.js; modul cetak baru dimuat saat tombol ditekan)
+const aSIZES = [['A6x4', 'Kartu meja A6 · 4 per A4'], ['A5x2', 'Kartu A5 · 2 per A4'], ['A4', 'Poster A4'], ['A3', 'Poster A3 (percetakan)']]
+const vSIZE_TIP = {
+  A6x4: 'Untuk meja tamu: cetak di art carton 260 gsm, potong jadi 4, pasang di standing akrilik A6.',
+  A5x2: 'Kartu lebih besar untuk meja prasmanan / meja penerima tamu. Potong jadi 2.',
+  A4: 'Poster A4 untuk ditempel (dinding, pohon, papan). Printer rumah biasa.',
+  A3: 'Poster A3 tanpa margin, bawa file ke percetakan. Bisa diperbesar sampai A2 tanpa pecah.',
+}
 const vSTATE = { SOON: 'nonaktif (menunggu H+1)', OPEN: 'aktif', CLOSED: 'ditutup' }
 const mb = (n) => `${((n || 0) / 1048576).toFixed(1)} MB`
 
@@ -51,6 +59,7 @@ function CardCard({ vCard, sDomain }) {
   const toast = useToast()
   const [sPreview, setPreview] = useState('')
   const [sBusy, setBusy] = useState('')
+  const [sSize, setSize] = useState('A6x4')
   const sLink = albumLink(sDomain)
   useEffect(() => {
     let bAlive = true
@@ -67,7 +76,7 @@ function CardCard({ vCard, sDomain }) {
     setBusy(sKind)
     try {
       const m = await import('./albumCard.js')
-      await (sKind === 'pdf' ? m.downloadCardPdf(vCard, sLink) : m.downloadCardPng(vCard, sLink))
+      await (sKind === 'pdf' ? m.downloadCardPdf(vCard, sLink, sSize) : m.downloadCardPng(vCard, sLink, sSize))
     } catch (e) {
       toast.error(e.message || 'Gagal membuat kartu')
     } finally {
@@ -84,11 +93,14 @@ function CardCard({ vCard, sDomain }) {
           <p className="break-all text-xs text-slate-500">{sLink}</p>
           {!sDomain && <p className="text-[11px] text-amber-600">Domain undangan belum diisi (Konten & Media): QR memakai alamat halaman ini.</p>}
           <div className="flex flex-wrap gap-2">
-            <Btn v="dark" bSm disabled={!!sBusy} onClick={() => run('pdf')}><Printer size={14} />{sBusy === 'pdf' ? 'Membuat…' : 'PDF A4 (2 kartu)'}</Btn>
-            <Btn v="soft" bSm disabled={!!sBusy} onClick={() => run('png')}><Download size={14} />{sBusy === 'png' ? 'Membuat…' : 'PNG A5'}</Btn>
+            <select value={sSize} onChange={(e) => setSize(e.target.value)} className="min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700" aria-label="Ukuran cetak">
+              {aSIZES.map(([k, sL]) => <option key={k} value={k}>{sL}</option>)}
+            </select>
+            <Btn v="dark" bSm disabled={!!sBusy} onClick={() => run('pdf')}><Printer size={14} />{sBusy === 'pdf' ? 'Membuat…' : 'Unduh PDF'}</Btn>
+            <Btn v="soft" bSm disabled={!!sBusy} onClick={() => run('png')}><Download size={14} />{sBusy === 'png' ? 'Membuat…' : (sSize === 'A3' ? 'Unduh JPG' : 'Unduh PNG')}</Btn>
             <Btn v="soft" bSm onClick={() => copyText(sLink, toast, 'Link album')}><Copy size={14} />Salin link</Btn>
           </div>
-          <p className="text-[11px] text-slate-400">Cetak di kertas tebal (art carton 260 gsm), potong, lalu pasang di standing akrilik A5 di tiap meja.</p>
+          <p className="text-[11px] text-slate-400">{vSIZE_TIP[sSize]}</p>
         </div>
       </div>
     </Card>

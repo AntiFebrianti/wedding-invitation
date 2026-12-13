@@ -2,7 +2,7 @@
 // MENU ADMIN (Kode menu: Kode Aplikasi MYWUDINV + Running Number), sesuai BRD
 // sGroup: judul kelompok di navigasi samping (urutan menu = urutan tampil)
 // =========================
-import { Camera, Gift, Heart, LayoutDashboard, MessageCircle, Palette, Printer, Send, Settings, Users } from 'lucide-react'
+import { Camera, Gift, HandCoins, Heart, LayoutDashboard, MessageCircle, Palette, Printer, Send, Settings, Users } from 'lucide-react'
 
 export const aMENU = [
   { sCode: 'MYWUDINV001', sPath: '/admin/overview', sLabel: 'Ringkasan', vIcon: LayoutDashboard, sGroup: 'Utama' },
@@ -14,5 +14,6 @@ export const aMENU = [
   { sCode: 'MYWUDINV006', sPath: '/admin/gifts', sLabel: 'Wedding Gift', sGroup: 'Konten', vIcon: Gift },
   { sCode: 'MYWUDINV007', sPath: '/admin/wishes', sLabel: 'Ucapan', sGroup: 'Interaksi Tamu', vIcon: MessageCircle },
   { sCode: 'MYWUDINV010', sPath: '/admin/album', sLabel: 'Album Tamu', sGroup: 'Interaksi Tamu', vIcon: Camera },
+  { sCode: 'MYWUDINV011', sPath: '/admin/giftlog', sLabel: 'Kado & Amplop', sGroup: 'Interaksi Tamu', vIcon: HandCoins },
   { sCode: 'MYWUDINV008', sPath: '/admin/settings', sLabel: 'Sistem', sGroup: 'Lainnya', vIcon: Settings },
 ]
