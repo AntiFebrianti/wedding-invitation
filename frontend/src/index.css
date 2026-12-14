@@ -200,6 +200,8 @@ input, select, textarea { font-size: 16px; }
 @keyframes room-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .room-gigi { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M0 0h14v4l-7 6l-7-6z' fill='%230b1730'/%3E%3C/svg%3E") repeat-x; }
 /* animasi benda (RoomSprites) */
+/* jendela isi terbuka: animasi ruangan di belakangnya dijeda (hemat baterai, album & galeri tetap lancar) */
+.room-paused *, .room-paused *::before, .room-paused *::after { animation-play-state: paused !important; }
 .ra { will-change: transform; }
 .ra-ondel { transform-origin: 50% 100%; animation: ra-ondel 4.2s ease-in-out infinite; }
 @keyframes ra-ondel {

@@ -3,6 +3,7 @@
 // - Gambar 9:16 utuh di tengah (tidak terpotong); sisa layar diisi warna senada tema + pola samar.
 // - Gambar, posisi benda & kotak ketuk mengikuti tema (roomSets.js).
 // - Benda bercahaya bisa diketuk -> onPick(id); isinya dibuka InvitationPage di dalam bingkai HP.
+// - Saat jendela isi / album terbuka (bDim) semua animasi ruangan dijeda: HP tidak menggambar ulang ruangan di balik jendela
 // - Ukuran panggung dihitung dengan JS (bukan aspect-ratio CSS) agar aman di Safari lama.
 // =========================
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -56,7 +57,7 @@ export default function RoomMode({ onPick, onClassic, bDim, vMusic }) {
   const pick = (sId) => { setHint(false); onPick(sId) }
 
   return (
-    <div ref={vWrap} className="room-bg absolute inset-0 z-[15] flex items-center justify-center overflow-hidden" onClick={bDim ? () => onPick(null) : undefined}>
+    <div ref={vWrap} className={`room-bg absolute inset-0 z-[15] flex items-center justify-center overflow-hidden ${bDim ? 'room-paused' : ''}`} onClick={bDim ? () => onPick(null) : undefined}>
       <div className="relative shrink-0" style={{ width: w, height: h, fontSize: Math.max(9, w / 36) }} aria-hidden={bDim || undefined}>
         {/* tepi gambar memudar ke latar: atas-bawah selalu, kiri-kanan bila layar lebar */}
         <div className={`absolute inset-0 ${bWide ? 'room-fade-x' : ''}`}>
