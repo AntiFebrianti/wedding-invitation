@@ -227,21 +227,26 @@ input, select, textarea { font-size: 16px; }
   0%, 3.9%, 8%, 11.9%, 16%, 19.9%, 24%, 86.9%, 91%, 94.9%, 99%, 100% { opacity: 0; }
   4%, 7.9%, 12%, 15.9%, 20%, 23.9%, 87%, 90.9%, 95%, 98.9% { opacity: 1; }
 }
-.ra-shut-l, .ra-shut-r, .ra-door-l, .ra-door-r { backface-visibility: hidden; }
-.ra-shut-l { transform-origin: 100% 50%; animation: ra-shut-l 12s ease-in-out infinite; }
-.ra-shut-r { transform-origin: 0 50%; animation: ra-shut-r 12s ease-in-out infinite; }
-@keyframes ra-shut-l { 0%, 31% { transform: perspective(700px) rotateY(0); opacity: 1; } 36%, 77% { transform: perspective(700px) rotateY(88deg); opacity: 0; } 82%, 100% { transform: perspective(700px) rotateY(0); opacity: 1; } }
-@keyframes ra-shut-r { 0%, 31% { transform: perspective(700px) rotateY(0); opacity: 1; } 36%, 77% { transform: perspective(700px) rotateY(-88deg); opacity: 0; } 82%, 100% { transform: perspective(700px) rotateY(0); opacity: 1; } }
-.ra-door-l { transform-origin: 0 50%; animation: ra-door-l 12s ease-in-out infinite; }
-.ra-door-r { transform-origin: 100% 50%; animation: ra-door-r 12s ease-in-out infinite; }
-@keyframes ra-door-l { 0%, 35.9% { transform: perspective(700px) rotateY(-88deg); opacity: 0; } 36% { transform: perspective(700px) rotateY(-88deg); opacity: 1; } 42%, 70% { transform: perspective(700px) rotateY(0); opacity: 1; } 76% { transform: perspective(700px) rotateY(-88deg); opacity: 1; } 76.1%, 100% { transform: perspective(700px) rotateY(-88deg); opacity: 0; } }
-@keyframes ra-door-r { 0%, 35.9% { transform: perspective(700px) rotateY(88deg); opacity: 0; } 36% { transform: perspective(700px) rotateY(88deg); opacity: 1; } 42%, 70% { transform: perspective(700px) rotateY(0); opacity: 1; } 76% { transform: perspective(700px) rotateY(88deg); opacity: 1; } 76.1%, 100% { transform: perspective(700px) rotateY(88deg); opacity: 0; } }
-/* pintu 10 dtk: tertutup -> terbuka (25-33%) -> lorong bercahaya -> menutup (68-76%) */
+/* Jendela 12 dtk, satu ayunan utuh per daun (berengsel di kusen, mengayun ke arah tamu):
+   menutup = daun terbuka (kaca) berputar 0->88 derajat, tepat di posisi tegak-lurus diganti daun tertutup yang lanjut 88->0.
+   Membuka = kebalikannya. Tanpa memudar & tanpa jeda agar terlihat satu daun yang sama (bukan copot lalu muncul).
+   perspective dalam em (ikut ukuran ruangan) supaya arah ayunan jelas terlihat 3D di HP. */
+.ra-shut-l, .ra-shut-r, .ra-door-l, .ra-door-r { backface-visibility: hidden; animation-timing-function: linear; }
+.ra-shut-l { transform-origin: 100% 50%; animation: ra-shut-l 12s linear infinite; }
+.ra-shut-r { transform-origin: 0 50%; animation: ra-shut-r 12s linear infinite; }
+@keyframes ra-shut-l { 0%, 31% { transform: perspective(20em) rotateY(0); filter: brightness(1); opacity: 1; } 36% { transform: perspective(20em) rotateY(88deg); filter: brightness(.75); opacity: 1; } 36.01%, 74.99% { transform: perspective(20em) rotateY(88deg); opacity: 0; } 75% { transform: perspective(20em) rotateY(88deg); filter: brightness(.75); opacity: 1; } 80%, 100% { transform: perspective(20em) rotateY(0); filter: brightness(1); opacity: 1; } }
+@keyframes ra-shut-r { 0%, 31% { transform: perspective(20em) rotateY(0); filter: brightness(1); opacity: 1; } 36% { transform: perspective(20em) rotateY(-88deg); filter: brightness(.75); opacity: 1; } 36.01%, 74.99% { transform: perspective(20em) rotateY(-88deg); opacity: 0; } 75% { transform: perspective(20em) rotateY(-88deg); filter: brightness(.75); opacity: 1; } 80%, 100% { transform: perspective(20em) rotateY(0); filter: brightness(1); opacity: 1; } }
+.ra-door-l { transform-origin: 0 50%; animation: ra-door-l 12s linear infinite; }
+.ra-door-r { transform-origin: 100% 50%; animation: ra-door-r 12s linear infinite; }
+@keyframes ra-door-l { 0%, 35.99% { transform: perspective(20em) rotateY(-88deg); opacity: 0; } 36% { transform: perspective(20em) rotateY(-88deg); filter: brightness(.75); opacity: 1; } 41%, 70% { transform: perspective(20em) rotateY(0); filter: brightness(1); opacity: 1; } 75% { transform: perspective(20em) rotateY(-88deg); filter: brightness(.75); opacity: 1; } 75.01%, 100% { transform: perspective(20em) rotateY(-88deg); opacity: 0; } }
+@keyframes ra-door-r { 0%, 35.99% { transform: perspective(20em) rotateY(88deg); opacity: 0; } 36% { transform: perspective(20em) rotateY(88deg); filter: brightness(.75); opacity: 1; } 41%, 70% { transform: perspective(20em) rotateY(0); filter: brightness(1); opacity: 1; } 75% { transform: perspective(20em) rotateY(88deg); filter: brightness(.75); opacity: 1; } 75.01%, 100% { transform: perspective(20em) rotateY(88deg); opacity: 0; } }
+/* Pintu 10 dtk: kedua daun berayun KE DALAM (menjauhi tamu) saat membuka dan kembali dengan jalur yang sama saat menutup.
+   Daun menggelap saat berputar menjauh, lalu baru hilang ketika hampir tegak-lurus (agar arah ke dalam terbaca jelas). */
 .ra-daun-l, .ra-daun-r { backface-visibility: hidden; }
 .ra-daun-l { transform-origin: 0 50%; animation: ra-daun-l 10s ease-in-out infinite; }
 .ra-daun-r { transform-origin: 100% 50%; animation: ra-daun-r 10s ease-in-out infinite; }
-@keyframes ra-daun-l { 0%, 25% { transform: perspective(800px) rotateY(0); opacity: 1; } 33%, 68% { transform: perspective(800px) rotateY(-86deg); opacity: 0; } 76%, 100% { transform: perspective(800px) rotateY(0); opacity: 1; } }
-@keyframes ra-daun-r { 0%, 25% { transform: perspective(800px) rotateY(0); opacity: 1; } 33%, 68% { transform: perspective(800px) rotateY(86deg); opacity: 0; } 76%, 100% { transform: perspective(800px) rotateY(0); opacity: 1; } }
+@keyframes ra-daun-l { 0%, 25% { transform: perspective(12em) rotateY(0); filter: brightness(1); opacity: 1; } 32% { transform: perspective(12em) rotateY(80deg); filter: brightness(.6); opacity: 1; } 33.5%, 66.5% { transform: perspective(12em) rotateY(86deg); filter: brightness(.55); opacity: 0; } 68% { transform: perspective(12em) rotateY(80deg); filter: brightness(.6); opacity: 1; } 76%, 100% { transform: perspective(12em) rotateY(0); filter: brightness(1); opacity: 1; } }
+@keyframes ra-daun-r { 0%, 25% { transform: perspective(12em) rotateY(0); filter: brightness(1); opacity: 1; } 32% { transform: perspective(12em) rotateY(-80deg); filter: brightness(.6); opacity: 1; } 33.5%, 66.5% { transform: perspective(12em) rotateY(-86deg); filter: brightness(.55); opacity: 0; } 68% { transform: perspective(12em) rotateY(-80deg); filter: brightness(.6); opacity: 1; } 76%, 100% { transform: perspective(12em) rotateY(0); filter: brightness(1); opacity: 1; } }
 .ra-transom { border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,120,.55), rgba(255,214,120,0)); mix-blend-mode: screen; animation: ra-transom 3.2s ease-in-out infinite; }
 @keyframes ra-transom { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
 .ra-doorlight { background: radial-gradient(60% 55% at 50% 60%, rgba(255,210,130,.6), rgba(255,190,90,.18) 60%, rgba(255,190,90,0)); mix-blend-mode: screen; opacity: 0; animation: ra-doorlight 10s ease-in-out infinite; }
