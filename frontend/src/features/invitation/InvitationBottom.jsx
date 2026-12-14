@@ -7,10 +7,14 @@ import { Camera, ChevronLeft, ChevronRight } from 'lucide-react'
 import DriveLink from '../album/DriveLink.jsx'
 import { cdn } from '../../shared/media.js'
 import { PagerBar, usePaged } from '../../shared/Paged.jsx'
+import imgFlower from '../../assets/invitation/blush/flower-corner.webp'
 import { MonogramMark } from '../../shared/ui.jsx'
 import { Eye, H2 } from './InvitationTop.jsx'
 import { BlurImg, InFrame, Reveal, useInv } from './motion.jsx'
 import { Gifts, Head, Rsvp } from './RsvpGift.jsx'
+
+// bunga pojok kartu ayat/hadits (hanya tampil di tema Romantic Blush, lihat theme-blush.css)
+const vFLOWER = { '--flower': `url(${imgFlower})` }
 
 // Album tamu dimuat hanya saat dibuka (kode unggah tidak memperberat undangan)
 const AlbumView = lazy(() => import('../album/AlbumPage.jsx').then((m) => ({ default: m.AlbumView })))
@@ -81,12 +85,12 @@ export function Hadith() {
   if (!h) return null
   return (
     <section data-bg="2" className="g-sec px-5 py-8 text-center">
-      <Reveal>
+      <Reveal><div className="scripture-box" style={vFLOWER}>
         <Eye className="mb-3">Hadits</Eye>
         {h.Arab && <p lang="ar" dir="rtl" className="font-arab text-[22px] leading-[2.1] text-white">{h.Arab}</p>}
         <p className="mt-3 text-[13px] italic leading-relaxed text-slate-100/90">“{h.Arti}”</p>
         <p className="mt-2 text-[11px] font-bold tracking-wide text-sky-300">({h.Ref})</p>
-      </Reveal>
+      </div></Reveal>
     </section>
   )
 }

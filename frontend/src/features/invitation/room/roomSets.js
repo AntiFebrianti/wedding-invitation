@@ -65,9 +65,10 @@ export const vROOM_SETS = {
       aTransom: [73.8, 37.6, 17.4, 3], aDoorLight: [73, 41, 20.5, 20.5], aZzz: [15, 61.2], aConfetti: [81.6, 62],
       aTwinkle: [[31.5, 37.5], [67.5, 38.5], [32, 54], [67, 52]], aColors: ['#cda77f', '#e8bfc3', '#b97a86', '#1f2a44', '#ffffff'],
     },
+    // label baris atas dinaikkan ke 56% agar tidak menutupi kado (kado di ruangan ivory letaknya lebih tinggi)
     vBoxes: {
-      gallery: [[33.5, 21.2, 32.5, 13.4], [50, 34.8]], open: [[7, 36, 24, 25.6], [19, 61]],
-      couple: [[31, 36, 38.5, 21.6], [50, 61]], event: [[70.5, 37.4, 26, 23.6], [83, 61]],
+      gallery: [[33.5, 21.2, 32.5, 13.4], [50, 34.8]], open: [[7, 36, 24, 25.6], [19, 56]],
+      couple: [[31, 36, 38.5, 21.6], [50, 56]], event: [[70.5, 37.4, 26, 23.6], [83, 56]],
       story: [[5.5, 61, 34.5, 15.6], [22.5, 77]], rsvp: [[42.5, 61, 22, 14.8], [53.6, 77]], gift: [[68, 57.5, 27, 17.5], [81.5, 77]],
     },
   },

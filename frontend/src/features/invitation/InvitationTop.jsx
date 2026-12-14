@@ -6,9 +6,13 @@ import { useEffect, useState } from 'react'
 import { CalendarPlus, Clock, Crown, MapPin, Navigation, Video } from 'lucide-react'
 import { calUrl, dateText, eventTarget, hm, igUrl, mapsUrl, safeHref } from '../../shared/format.js'
 import { cdn } from '../../shared/media.js'
+import imgFlower from '../../assets/invitation/blush/flower-corner.webp'
 import { IgLogo, MonogramMark } from '../../shared/ui.jsx'
 import { coverSlides, vDEF_PORTRAIT } from './defaults.js'
 import { BlurImg, Reveal, Slideshow, Typewriter, useAnim, useInv } from './motion.jsx'
+
+// bunga pojok kartu ayat/hadits (hanya tampil di tema Romantic Blush, lihat theme-blush.css)
+const vFLOWER = { '--flower': `url(${imgFlower})` }
 
 export const Eye = ({ children, className = '' }) => <span className={`mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300 ${className}`}>{children}</span>
 export const H2 = ({ children, className = '' }) => <h2 className={`font-display text-[28px] font-bold leading-tight text-white ${className}`}>{children}</h2>
@@ -87,11 +91,11 @@ export function Opening() {
       <section data-bg="0" className="g-sec px-5 py-8 text-center">
         <Reveal>
           {bMuslim && vVerse ? (
-            <>
+            <div className="scripture-box" style={vFLOWER}>
               <Eye className="mb-3">{vVerse.Ref}</Eye>
               <p lang="ar" dir="rtl" className="font-arab text-[22px] leading-[2.1] text-white">{vVerse.Arab}</p>
               <p className="mt-3 text-[13px] italic leading-relaxed text-slate-100/90">“{vVerse.Arti}”</p>
-            </>
+            </div>
           ) : (
             <><Eye className="mb-3">Sebuah Kutipan</Eye><p className="font-display text-xl italic leading-relaxed text-white">“{sQuote}”</p></>
           )}

@@ -43,7 +43,7 @@ function FrameBg({ aBg, bOpen }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
       {aBg.slice(0, nUpTo + 1).map((sSrc, i) => <img key={sSrc + i} src={sSrc} alt="" decoding="async" style={focusStyle(sSrc)} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === nIdx % aBg.length ? 'opacity-100' : 'opacity-0'}`} />)}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/55 to-slate-900/70" />
+      <div className="frame-shade absolute inset-0 bg-gradient-to-b from-slate-900/55 to-slate-900/70" />
     </div>
   )
 }
