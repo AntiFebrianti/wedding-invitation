@@ -127,11 +127,11 @@ export const Spinner = ({ sText = 'Memuat…' }) => <div className="py-16 text-c
 // Monogram AA (silver, latar transparan). Rasio lebar:tinggi = 360:311
 export const nMONO_RATIO = 360 / 311
 
-// Logo monogram polos (dipakai di undangan, di atas latar gelap/foto)
+// Logo monogram polos (dipakai di undangan, di atas latar gelap/foto). Tema Blush: diwarnai champagne (theme-blush.css)
 export function MonogramMark({ nHeight = 56, className = '' }) {
   return (
     <img src={monogramImg} alt="Monogram Anti & Asep" width={Math.round(nHeight * nMONO_RATIO)} height={nHeight}
-      className={`drop-shadow-[0_2px_8px_rgba(0,0,0,.55)] ${className}`} draggable={false} />
+      className={`mono-mark drop-shadow-[0_2px_8px_rgba(0,0,0,.55)] ${className}`} draggable={false} />
   )
 }
 
