@@ -67,6 +67,10 @@
 /* Monogram silver tidak terlihat di atas ivory: diwarnai champagne gold, gradasi kilaunya tetap */
 [data-theme="blush"] .mono-mark { filter: brightness(.5) sepia(1) saturate(1.8) hue-rotate(-12deg) contrast(1.15) drop-shadow(0 1px 2px rgba(31, 42, 68, .25)); }
 
+/* Logo Instagram mempelai: putih tidak cocok di atas ivory -> champagne (Default tetap putih) */
+[data-theme="blush"] .ig-mark { filter: drop-shadow(0 1px 2px rgba(31, 42, 68, .25)); }
+[data-theme="blush"] .ig-mark img { filter: brightness(0) saturate(100%) invert(71%) sepia(53%) saturate(840%) hue-rotate(335deg) brightness(71%) contrast(52%); }
+
 /* Ayat & hadits: kartu ivory berbingkai navy + garis champagne, bunga cat air di pojok kiri atas & kanan bawah
    (tema Default: .scripture-box tanpa gaya apa pun) */
 [data-theme="blush"] .scripture-box {

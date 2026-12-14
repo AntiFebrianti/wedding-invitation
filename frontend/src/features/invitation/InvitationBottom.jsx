@@ -13,7 +13,7 @@ import { Eye, H2 } from './InvitationTop.jsx'
 import { BlurImg, InFrame, Reveal, useInv } from './motion.jsx'
 import { Gifts, Head, Rsvp } from './RsvpGift.jsx'
 
-// bunga pojok kartu ayat/hadits (hanya tampil di tema Romantic Blush, lihat theme-blush.css)
+// bunga pojok kartu ayat/hadits/penutup (hanya tampil di tema Romantic Blush, lihat theme-blush.css)
 const vFLOWER = { '--flower': `url(${imgFlower})` }
 
 // Album tamu dimuat hanya saat dibuka (kode unggah tidak memperberat undangan)
@@ -149,7 +149,7 @@ export function Closing() {
   return (
     <>
       {/* PENUTUP: kalimat -> terima kasih -> salam (Muslim) -> tanda tangan nama -> cap logo + hashtag */}
-      <footer data-bg="0" className="bg-slate-950/75 px-5 py-10 text-center backdrop-blur-md"><Reveal>
+      <footer data-bg="0" className="bg-slate-950/75 px-5 py-10 text-center backdrop-blur-md"><Reveal><div className="scripture-box" style={vFLOWER}>
         <p className="mx-auto max-w-xs text-[13px] leading-relaxed text-slate-300">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
         <p className="mx-auto mt-3 max-w-xs text-[13px] leading-relaxed text-slate-300">Atas kehadiran dan doa restunya,<br />kami ucapkan terima kasih.</p>
         {g.Religion === 'MUSLIM' && <p className="mt-3 text-xs text-slate-400">Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh.</p>}
@@ -160,7 +160,7 @@ export function Closing() {
           <MonogramMark nHeight={26} />
           {vCfg.Hashtag && <span className="text-xs tracking-wide text-slate-400">{vCfg.Hashtag}</span>}
         </div>
-      </Reveal></footer>
+      </div></Reveal></footer>
     </>
   )
 }

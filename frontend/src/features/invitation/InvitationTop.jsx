@@ -56,7 +56,7 @@ function Person({ p, sSide }) {
           {p.ChildOrder && <p className="mt-1 text-[11px] font-semibold text-sky-200">{p.ChildOrder} dari</p>}
           {(p.FatherName || p.MotherName) && <p className="text-xs text-slate-200">Bapak {p.FatherName} &amp; Ibu {p.MotherName}</p>}
         </div>
-        {sIg && <a href={sIg} target="_blank" rel="noopener noreferrer" aria-label={`Buka Instagram ${p.NickName}`} title={`Instagram ${p.NickName}`} className="shrink-0 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,.6)] transition hover:-translate-y-0.5 hover:opacity-100 [&_img]:brightness-0 [&_img]:invert"><IgLogo nSize={38} /></a>}
+        {sIg && <a href={sIg} target="_blank" rel="noopener noreferrer" aria-label={`Buka Instagram ${p.NickName}`} title={`Instagram ${p.NickName}`} className="ig-mark shrink-0 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,.6)] transition hover:-translate-y-0.5 hover:opacity-100 [&_img]:brightness-0 [&_img]:invert"><IgLogo nSize={38} /></a>}
       </div>
     </div>
   )
