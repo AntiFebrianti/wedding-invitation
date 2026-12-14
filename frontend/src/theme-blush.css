@@ -1,0 +1,78 @@
+/* =========================
+   TEMA ROMANTIC BLUSH (undangan tamu, Mode Interaktif, halaman album): ivory & navy + dusty pink & champagne
+   Aktif bila admin memilih Tema = Romantic Blush (atribut data-theme="blush" di akar undangan/album).
+   Cara kerja: warna Tailwind dibalik terang-gelapnya di dalam lingkup tema, jadi kelas di komponen tidak perlu diubah:
+   - white (teks & kaca tipis)     -> navy        - slate gelap (latar) -> ivory     - slate terang (teks) -> navy redup
+   - sky (aksen)                   -> dusty pink tua (teks kecil tetap terbaca, kontras >= 4.5 di atas ivory)
+   - blue (tombol)                 -> navy        - amber (emas)        -> champagne tua
+   Di atas latar padat navy/dusty (tombol, label ruangan, judul panel) teks dikembalikan terang (bundel .inv-solid).
+   Dashboard admin tidak memakai data-theme, jadi tidak ikut berubah.
+   ========================= */
+[data-theme="blush"] {
+  color-scheme: light;
+  --color-white: #1F2A44;
+  --color-slate-50: #1B2540; --color-slate-100: #1F2A44; --color-slate-200: #2B3654; --color-slate-300: #424C66;
+  --color-slate-400: #5E6679; --color-slate-500: #7A7F8E; --color-slate-600: #A39C90; --color-slate-700: #CDBFA6;
+  --color-slate-800: #E3D7C3; --color-slate-900: #EFE6D7; --color-slate-950: #F8F3EA;
+  --color-sky-50: #5E2F3A; --color-sky-100: #6E3A46; --color-sky-200: #7E4452; --color-sky-300: #8A4E5B;
+  --color-sky-400: #9A5866; --color-sky-500: #8A4E5B; --color-sky-600: #7A4452; --color-sky-700: #E8BFC3;
+  --color-sky-800: #F0D3D5; --color-sky-900: #F5E2E3; --color-sky-950: #FAEEEE;
+  --color-blue-50: #FBF7F0; --color-blue-100: #F1E8D9; --color-blue-200: #E8BFC3; --color-blue-300: #B97A86;
+  --color-blue-400: #3A4766; --color-blue-500: #2E3A58; --color-blue-600: #1F2A44; --color-blue-700: #18213A;
+  --color-blue-800: #141B30; --color-blue-900: #1F2A44; --color-blue-950: #1F2A44;
+  --color-amber-200: #7E5F38; --color-amber-300: #8C6A3F; --color-amber-400: #8C6A3F;
+  --color-emerald-300: #2F7A55; --color-emerald-400: #2A6E4C;
+}
+
+/* Latar padat navy / dusty pink: teks kembali terang */
+[data-theme="blush"] :is(.inv-solid, .room-label, .room-wish,
+  [class~="bg-blue-600"], [class~="bg-blue-600/90"], [class~="bg-blue-600/85"], [class~="bg-blue-600/80"], [class~="bg-blue-600/70"],
+  [class~="bg-blue-500"], [class~="bg-blue-700"], [class~="bg-sky-500"], [class~="bg-sky-400"], [class~="bg-sky-400/90"],
+  [class~="from-blue-600"], [class~="from-blue-700"], [class~="bg-emerald-600"]),
+[data-theme="blush"] :is([class~="hover:bg-blue-600"], [class~="hover:bg-blue-500"], [class~="hover:bg-blue-700"], [class~="hover:bg-sky-600"]):hover {
+  --color-white: #FBF7F0;
+  color: var(--color-white);
+  --color-slate-100: #F1E8D9; --color-slate-200: #EADFCC; --color-slate-300: #E3D7C3; --color-slate-400: #D9CBB3;
+  --color-sky-100: #FAEEEE; --color-sky-200: #F5E2E3; --color-sky-300: #E8BFC3;
+  --color-amber-200: #E9D3B3; --color-amber-300: #CDA77F; --color-amber-400: #CDA77F;
+}
+/* label & ucapan di ruangan: navy lembut dengan bingkai champagne */
+[data-theme="blush"] .room-label { background: rgba(31, 42, 68, .94); border-color: #CDA77F; }
+[data-theme="blush"] .room-wish { background: rgba(31, 42, 68, .86); border-color: rgba(205, 167, 127, .45); }
+
+/* Latar & kaca */
+[data-theme="blush"].inv-bg, [data-theme="blush"] .inv-bg { background-color: #F8F3EA; }
+[data-theme="blush"] .inv-desk-tint {
+  background: radial-gradient(circle at 20% 25%, rgba(232, 191, 195, .45), transparent 50%),
+    radial-gradient(circle at 80% 75%, rgba(205, 167, 127, .3), transparent 50%),
+    linear-gradient(135deg, rgba(248, 243, 234, .82) 0%, rgba(241, 232, 217, .78) 50%, rgba(248, 243, 234, .86) 100%);
+}
+[data-theme="blush"] .desk-grid::before { background-image: linear-gradient(rgba(31, 42, 68, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 42, 68, .035) 1px, transparent 1px); }
+[data-theme="blush"] #phone-frame:not(.fixed) { border-color: #E3D7C3; box-shadow: 0 0 0 1.5px rgba(205, 167, 127, .55), 0 28px 70px rgba(31, 42, 68, .28), 0 0 55px rgba(232, 191, 195, .45); }
+[data-theme="blush"] .cover-shade { background: linear-gradient(180deg, rgba(248, 243, 234, .3), rgba(248, 243, 234, .9)); }
+[data-theme="blush"] .g-sec { background: rgba(248, 243, 234, .74); border-bottom-color: rgba(205, 167, 127, .35); }
+[data-theme="blush"] .g-sec-l { background: rgba(255, 252, 246, .62); border-bottom-color: rgba(205, 167, 127, .35); }
+[data-theme="blush"] .g-card { background: rgba(255, 252, 246, .66); border-color: rgba(205, 167, 127, .45); box-shadow: 0 8px 28px rgba(31, 42, 68, .12); }
+[data-theme="blush"] .g-card-d { background: rgba(255, 252, 246, .82); border-color: rgba(205, 167, 127, .5); box-shadow: 0 8px 28px rgba(31, 42, 68, .14); }
+[data-theme="blush"].flat .g-sec { background: rgba(248, 243, 234, .9); }
+[data-theme="blush"].flat .g-sec-l { background: rgba(255, 252, 246, .84); }
+[data-theme="blush"].flat .g-card { background: rgba(255, 252, 246, .82); }
+[data-theme="blush"].flat .g-card-d { background: rgba(255, 252, 246, .92); }
+[data-theme="blush"] .phone-scr::-webkit-scrollbar-thumb { background: rgba(185, 122, 134, .5); }
+[data-theme="blush"].album-glow, [data-theme="blush"] .album-glow { background-image: radial-gradient(circle at 20% 10%, rgba(232, 191, 195, .55), transparent 55%); }
+[data-theme="blush"] .album-top { background: linear-gradient(180deg, #F8F3EA, transparent); }
+
+/* Mode Interaktif */
+[data-theme="blush"] .room-bg {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 6l6 12l12 6l-12 6l-6 12l-6-12l-12-6l12-6z' fill='%23CDA77F' fill-opacity='.14'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #F8F3EA 0%, #F1E8D9 55%, #F8F3EA 100%);
+}
+[data-theme="blush"] .room-title { color: #1F2A44; background: none; -webkit-text-fill-color: #1F2A44; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .8)); }
+[data-theme="blush"] .room-title .font-amp { -webkit-text-fill-color: #B97A86; }
+[data-theme="blush"] .room-date { color: #7E5F38; }
+[data-theme="blush"] .room-ring { border-color: rgba(185, 122, 134, .9); box-shadow: 0 0 14px rgba(232, 191, 195, .9), inset 0 0 12px rgba(232, 191, 195, .45); }
+[data-theme="blush"] .room-hot:hover .room-ring, [data-theme="blush"] .room-hot:focus-visible .room-ring { box-shadow: 0 0 22px rgba(185, 122, 134, .9), inset 0 0 16px rgba(232, 191, 195, .6); }
+[data-theme="blush"] .ra-zzz { text-shadow: 0 0 6px rgba(255, 255, 255, .95); }
+[data-theme="blush"] .ra-twinkle { text-shadow: 0 0 6px rgba(205, 167, 127, .9); }
+[data-theme="blush"] .room-gigi { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M0 0h14v4l-7 6l-7-6z' fill='%23CDA77F'/%3E%3C/svg%3E"); }

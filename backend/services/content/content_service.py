@@ -41,6 +41,7 @@ aCONFIG_FIELDS = [
     ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"),
     ("albumKelUrl", "VALBUMKELURL", "s"), ("albumTmnUrl", "VALBUMTMNURL", "s"),
     ("albumDrive", "VALBUMDRIVE", "s"),   # akses tombol Google Drive: AUTO (H+1 s/d H+30) / OPEN / CLOSED
+    ("theme", "VTHEME", "s"),   # tema warna undangan tamu: DEFAULT (biru gelap) / BLUSH (Romantic Blush: ivory & navy)
 ]
 aCOUPLE_FIELDS = [
     ("nickName", "VNICKNM", "s"), ("fullName", "VFULLNM", "s"), ("childOrder", "VCHILDORD", "s"),
@@ -63,6 +64,7 @@ def default_config() -> dict:
         "VWATPL": dft.sDEFAULT_TEMPLATE, "VANIMMODE": "SOFT", "VGLASSMODE": "BLUR", "BARCHIVED": "N", "BROOMMODE": "N", "IROOMMUSICID": None,
         "NASMSINGLE": 1, "NASMPARTNER": 2, "NASMFAMILY": 4, "NASMGROUP": 50, "NSOUVRSV": 10, "VPOSTERPHOTO": "",
         "BALBUMUP": "N", "BALBUMVIEW": "N", "VALBUMKELURL": "", "VALBUMTMNURL": "", "VALBUMDRIVE": "AUTO",
+        "VTHEME": "DEFAULT",
     }
 
 
@@ -98,6 +100,8 @@ def update_config(vDb, vUser: dict, vBody: dict) -> dict:
         raise bad("animMode harus SOFT atau OFF")
     if "VALBUMDRIVE" in vSet and vSet["VALBUMDRIVE"] not in ("AUTO", "OPEN", "CLOSED"):
         raise bad("albumDrive harus AUTO, OPEN atau CLOSED")
+    if "VTHEME" in vSet and vSet["VTHEME"] not in ("DEFAULT", "BLUSH"):
+        raise bad("theme harus DEFAULT atau BLUSH")
     if "VGLASSMODE" in vSet and vSet["VGLASSMODE"] not in ("BLUR", "FLAT"):
         raise bad("glassMode harus BLUR atau FLAT")
     if "VVERSEKEY" in vSet and vSet["VVERSEKEY"] not in (*dft.vVERSES, "custom"):

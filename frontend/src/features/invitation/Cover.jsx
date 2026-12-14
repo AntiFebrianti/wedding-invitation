@@ -19,7 +19,7 @@ export default function Cover({ aSlides, onOpen, bRoom = false, sLast = 'CLASSIC
   return (
     <section className="relative h-full overflow-hidden bg-slate-950 text-center text-white">
       <Slideshow aSrc={aSlides} />
-      <div className="absolute inset-0 bg-gradient-to-b from-[rgba(9,13,22,.35)] to-[rgba(9,13,22,.88)]" />
+      <div className="cover-shade absolute inset-0" />
       <div className="relative flex h-full flex-col items-center justify-between gap-4 overflow-y-auto px-5 pb-8 pt-14 [@media(max-height:560px)]:pb-5 [@media(max-height:560px)]:pt-10">
       <div className="relative mt-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sky-300">The Wedding Of</p>

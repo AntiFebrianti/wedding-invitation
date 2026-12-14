@@ -46,6 +46,9 @@ function DisplayCard({ vCfg, aMusic, onSave }) {
         <Field sLabel="Efek kaca" sHint="Ringan: tanpa efek buram di belakang kartu. Pilih jika scroll patah-patah di HP Android kelas bawah.">
           <Segmented aOptions={[['BLUR', 'Blur'], ['FLAT', 'Ringan']]} sValue={vCfg.GlassMode} onChange={(s) => onSave({ glassMode: s })} />
         </Field>
+        <Field sLabel="Tema warna" sHint="Berlaku untuk undangan tamu, Mode Interaktif, dan halaman album. Romantic Blush: ivory & navy dengan aksen dusty pink dan champagne. Dashboard admin tidak berubah.">
+          <Segmented aOptions={[['DEFAULT', 'Default (biru)'], ['BLUSH', 'Romantic Blush']]} sValue={vCfg.Theme || 'DEFAULT'} onChange={(s) => onSave({ theme: s })} />
+        </Field>
         <Field sLabel="Mode Interaktif (ruangan Betawi)" sHint="Aktif: di sampul muncul tombol kedua 'Mode Interaktif'. Undangan biasa tetap jadi pilihan utama. Matikan bila ilustrasi belum siap.">
           <Segmented aOptions={[[true, 'Aktif'], [false, 'Mati']]} sValue={!!vCfg.RoomMode} onChange={(b) => onSave({ roomMode: b })} />
         </Field>

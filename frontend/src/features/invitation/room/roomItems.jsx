@@ -1,6 +1,7 @@
 // =========================
 // DAFTAR BENDA MODE INTERAKTIF + ISI MASING-MASING
-// Posisi dalam persen terhadap gambar ruangan (room-betawi.webp, rasio 9:16), jadi tetap pas di semua ukuran layar.
+// Posisi dalam persen terhadap gambar ruangan (rasio 9:16), jadi tetap pas di semua ukuran layar.
+// Kotak & label di bawah = tema Default; tema lain menimpanya lewat roomSets.js (vBoxes).
 // Isi jendela memakai bagian undangan versi biasa (satu sumber data, RSVP tercatat di tempat yang sama).
 // Ganti gambar ruangan = cukup sesuaikan angka kotak & label di sini.
 // =========================

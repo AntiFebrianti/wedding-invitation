@@ -114,7 +114,7 @@ export function AlbumSec() {
       {bOpen && (
         <InFrame>
           <div className="phone-scr absolute inset-0 z-[70] overflow-y-auto text-left">
-            <Suspense fallback={<div className="grid h-full place-items-center bg-[#050a14] text-xs text-slate-400">Memuat album…</div>}>
+            <Suspense fallback={<div className="inv-bg grid h-full place-items-center text-xs text-slate-400">Memuat album…</div>}>
               <AlbumView sToken={sToken} onClose={() => setOpen(false)} />
             </Suspense>
           </div>

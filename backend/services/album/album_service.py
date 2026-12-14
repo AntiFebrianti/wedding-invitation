@@ -120,6 +120,7 @@ def public_album(vDb, sToken: str, sGroup: str, iBefore: int | None) -> dict:
         "Couple": {"Bride": vCouples["BRIDE"].get("NickName", ""), "Groom": vCouples["GROOM"].get("NickName", "")},
         "Guest": {"Name": full_name(vGuest), "Group": sMine} if vGuest else None,
         "Group": sGroup, "Photos": aPhotos, "Count": nCount, "More": bMore,
+        "Theme": vCfg.get("VTHEME") or "DEFAULT",   # halaman album QR ikut tema undangan
     }
 
 

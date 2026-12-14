@@ -56,6 +56,7 @@ class ConfigIn(BaseModel):
     albumKelUrl: str | None = Field(default=None, max_length=300)
     albumTmnUrl: str | None = Field(default=None, max_length=300)
     albumDrive: str | None = Field(default=None, max_length=10)
+    theme: str | None = Field(default=None, max_length=10)
 
 
 class CoupleIn(BaseModel):

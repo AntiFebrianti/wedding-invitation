@@ -27,7 +27,7 @@ aPUBLIC_CONFIG = [
     ("mapsUrl", "VMAPSURL", "s"), ("liveUrl", "VLIVEURL", "s"),
     ("coverUrls", "ACOVERURLS", "a"), ("bgUrls", "ABGURLS", "a"), ("musicVol", "NMUSICVOL", "i"),
     ("animMode", "VANIMMODE", "s"), ("glassMode", "VGLASSMODE", "s"), ("archived", "BARCHIVED", "b"),
-    ("roomMode", "BROOMMODE", "b"),
+    ("roomMode", "BROOMMODE", "b"), ("theme", "VTHEME", "s"),
     ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"),   # tombol Drive per tamu: Guest.AlbumDrive
 ]
 

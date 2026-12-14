@@ -1,15 +1,16 @@
 // =========================
 // MODE INTERAKTIF: ruangan Betawi memenuhi layar (tanpa bingkai HP & tombol layar penuh)
-// - Gambar 9:16 utuh di tengah (tidak terpotong); sisa layar diisi biru senada + pola samar.
+// - Gambar 9:16 utuh di tengah (tidak terpotong); sisa layar diisi warna senada tema + pola samar.
+// - Gambar, posisi benda & kotak ketuk mengikuti tema (roomSets.js).
 // - Benda bercahaya bisa diketuk -> onPick(id); isinya dibuka InvitationPage di dalam bingkai HP.
 // - Ukuran panggung dihitung dengan JS (bukan aspect-ratio CSS) agar aman di Safari lama.
 // =========================
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LayoutList, Music, PenLine, Sparkles, VolumeX } from 'lucide-react'
-import imgRoom from '../../../assets/invitation/room/base.webp'
 import { dateText } from '../../../shared/format.js'
 import { useInv } from '../motion.jsx'
 import { aROOM_ITEMS, hasGift } from './roomItems.jsx'
+import { roomSet } from './roomSets.js'
 import RoomSprites from './RoomSprites.jsx'
 
 const nRATIO = 9 / 16
@@ -37,7 +38,9 @@ export default function RoomMode({ onPick, onClassic, bDim, vMusic }) {
   const { w, h } = useStage(vWrap)
   const [nWish, setWish] = useState(0)
   const [bHint, setHint] = useState(true)
+  const vSet = roomSet(vCfg.Theme)
   const aItems = aROOM_ITEMS.filter((v) => v.sId !== 'gift' || hasGift(vInv))
+    .map((v) => ({ ...v, aBox: vSet.vBoxes[v.sId]?.[0] || v.aBox, aLbl: vSet.vBoxes[v.sId]?.[1] || v.aLbl }))
   const vWishNow = aWishes[nWish % Math.max(1, aWishes.length)]
   const bWide = vWrap.current ? vWrap.current.clientWidth > w + 2 : false   // laptop: ada sisa kiri-kanan
 
@@ -57,14 +60,14 @@ export default function RoomMode({ onPick, onClassic, bDim, vMusic }) {
       <div className="relative shrink-0" style={{ width: w, height: h, fontSize: Math.max(9, w / 36) }} aria-hidden={bDim || undefined}>
         {/* tepi gambar memudar ke latar: atas-bawah selalu, kiri-kanan bila layar lebar */}
         <div className={`absolute inset-0 ${bWide ? 'room-fade-x' : ''}`}>
-          <img src={imgRoom} alt="Ruangan pengantin Betawi" className="room-fade-y absolute inset-0 h-full w-full select-none" draggable="false" />
+          <img src={vSet.sBase} alt="Ruangan pengantin Betawi" className="room-fade-y absolute inset-0 h-full w-full select-none" draggable="false" />
         </div>
-        <RoomSprites />
+        <RoomSprites vSet={vSet} />
 
         {/* judul (bagian atas gambar polos) */}
         <div className="pointer-events-none absolute inset-x-0 top-[6.5%] text-center">
           <p className="room-title font-display text-[2.6em] font-bold leading-none">{c.BRIDE.NickName} <span className="font-amp font-normal italic">&amp;</span> {c.GROOM.NickName}</p>
-          <p className="mt-[0.5em] text-[1.05em] font-semibold uppercase tracking-[0.18em] text-white/90">{dateText(vCfg.EventDate)}</p>
+          <p className="room-date mt-[0.5em] text-[1.05em] font-semibold uppercase tracking-[0.18em] text-white/90">{dateText(vCfg.EventDate)}</p>
         </div>
 
         {/* benda bercahaya */}

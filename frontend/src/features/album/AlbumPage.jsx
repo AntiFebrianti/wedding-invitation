@@ -24,11 +24,11 @@ const store = (k, v) => { try { localStorage.setItem(k, v) } catch { /* mode pri
 const read = (k) => { try { return localStorage.getItem(k) || '' } catch { return '' } }
 const nPARALLEL = 2
 
-function Shell({ onClose, children }) {
+function Shell({ onClose, sTheme, children }) {
   return (
-    <div className="min-h-full bg-[#050a14] bg-[radial-gradient(circle_at_20%_10%,rgba(29,78,216,.35),transparent_55%)] px-4 pb-10 pt-8 font-jakarta text-white">
+    <div data-theme={sTheme === 'BLUSH' ? 'blush' : undefined} className="inv-bg album-glow min-h-full px-4 pb-10 pt-8 font-jakarta text-white">
       {onClose && (
-        <div className="sticky top-0 z-20 -mx-4 -mt-8 mb-4 flex justify-end bg-gradient-to-b from-[#050a14] to-transparent px-3 pb-3 pt-9">
+        <div className="sticky top-0 z-20 -mx-4 -mt-8 mb-4 flex justify-end album-top px-3 pb-3 pt-9">
           <button onClick={onClose} aria-label="Tutup album" title="Tutup album" className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-white backdrop-blur-md hover:bg-blue-600"><X size={17} /></button>
         </div>
       )}
@@ -143,7 +143,7 @@ export function AlbumView({ sToken = '', onClose }) {
 
   const { Album: a, Guest: g } = v
   return (
-    <Shell onClose={close}>
+    <Shell onClose={close} sTheme={v.Theme}>
       <header className="text-center">
         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">Album Foto Tamu</span>
         <h1 className="mt-1 font-display text-[32px] font-bold leading-tight">{v.Couple.Bride} <span className="font-amp font-normal italic text-sky-300">&amp;</span> {v.Couple.Groom}</h1>

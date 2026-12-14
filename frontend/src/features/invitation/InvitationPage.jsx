@@ -1,5 +1,6 @@
 // =========================
-// UNDANGAN TAMU (/inv/:sToken) - gaya kaca gelap di dalam bingkai HP (laptop & HP), tombol layar penuh
+// UNDANGAN TAMU (/inv/:sToken) - gaya kaca di dalam bingkai HP (laptop & HP), tombol layar penuh
+// - Tema warna dari admin (Config.Theme): DEFAULT = kaca gelap biru, BLUSH = ivory & navy (data-theme="blush", index.css)
 // - Tidak ada tombol Regular/VIP/Admin untuk tamu. ?preview=1 = pratinjau dari dashboard (tidak tercatat "dibuka").
 // - Tombol musik & layar penuh menjadi transparan selama layar di-scroll agar tidak menutupi isi.
 // - Mode Interaktif (bila diaktifkan admin): tamu memilih di sampul; pilihan terakhir diingat di HP tamu.
@@ -51,7 +52,7 @@ const aDOCK = [['sec-home', 'Home', Home], ['sec-couple', 'Mempelai', Users], ['
 
 function Message({ sTitle, sText }) {
   return (
-    <div className="grid min-h-full place-items-center bg-[#050a14] p-8 text-center font-jakarta text-white">
+    <div className="inv-bg grid min-h-full place-items-center p-8 text-center font-jakarta text-white">
       <div><p className="font-display text-3xl font-bold">{sTitle}</p><p className="mt-2 text-sm text-slate-300">{sText}</p></div>
     </div>
   )
@@ -163,16 +164,16 @@ export default function InvitationPage() {
 
   return (
     <InvContext.Provider value={vCtx}>
-      <div className={`fixed inset-0 overflow-hidden bg-[#050a14] font-jakarta ${vCfg.GlassMode === 'FLAT' ? 'flat' : ''}`}>
+      <div data-theme={vCfg.Theme === 'BLUSH' ? 'blush' : undefined} className={`inv-bg fixed inset-0 overflow-hidden font-jakarta ${vCfg.GlassMode === 'FLAT' ? 'flat' : ''}`}>
         <div className="desk-grid absolute inset-0" aria-hidden="true">
           <img src={aCover[0]} alt="" style={focusStyle(aCover[0])} className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 20% 25%,rgba(29,78,216,.32),transparent 50%),radial-gradient(circle at 80% 75%,rgba(14,165,233,.24),transparent 50%),linear-gradient(135deg,rgba(4,8,17,.72) 0%,rgba(11,19,36,.65) 50%,rgba(23,37,84,.76) 100%)' }} />
+          <div className="inv-desk-tint absolute inset-0" />
         </div>
 
         {bPreview && <div className="absolute left-1/2 top-3 z-[46] -translate-x-1/2 rounded-full border border-white/15 bg-blue-600/90 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xl">Pratinjau admin · {vInv.Guest.FullName}</div>}
 
         {bRoom && (
-          <Suspense fallback={<div className="absolute inset-0 z-[15] grid place-items-center bg-[#102e54] text-xs text-sky-200">Menyiapkan ruangan…</div>}>
+          <Suspense fallback={<div className="room-bg absolute inset-0 z-[15] grid place-items-center text-xs text-sky-200">Menyiapkan ruangan…</div>}>
             <RoomMode onPick={(s) => (s ? openItem(s) : setItem(null))} onClassic={() => switchView('CLASSIC')} bDim={!!sItem}
               vMusic={{ bHas: !!trackFor('ROOM')?.Url, bPlay, onToggle: toggleMusic }} />
           </Suspense>

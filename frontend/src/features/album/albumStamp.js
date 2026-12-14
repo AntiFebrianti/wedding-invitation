@@ -1,5 +1,6 @@
 // =========================
 // CAP KECIL DI FOTO TAMU: "Anti & Asep" + tanggal pernikahan, di tengah bawah, putih agak transparan
+// di atas pita hitam transparan selebar foto (tepi atas-bawah memudar) agar tetap terbaca di foto yang terang
 // Font sama dengan kartu QR meja (PosterSerif miring + PosterSC). Ukuran mengikuti sisi pendek foto.
 // - Foto digambar ulang di kanvas (orientasi EXIF dipakai otomatis), sisi terpanjang maks 3200 px, JPEG 85%
 //   (±1,5–2 MB: unggah ±2-3x lebih cepat dari 4000 px/92%, tetap cukup untuk cetak s.d. 10R)
@@ -54,11 +55,22 @@ export async function stampPhoto(vFile, { sNames, sDate }) {
   const nDate = Math.round(u * 0.019)
   const yDate = h - u * 0.04
   const yName = yDate - nDate * 1.9
+  // pita gelap di belakang tulisan: dari atas nama s/d bawah tanggal, tepinya memudar
+  const yTop = yName - nName * 1.5
+  const yBot = sDate ? yDate + nDate * 1.6 : yName + nName * 0.8
+  const vBand = ctx.createLinearGradient(0, yTop, 0, yBot)
+  vBand.addColorStop(0, 'rgba(0,0,0,0)')
+  vBand.addColorStop(0.22, 'rgba(0,0,0,.42)')
+  vBand.addColorStop(0.78, 'rgba(0,0,0,.42)')
+  vBand.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = vBand
+  ctx.fillRect(0, yTop, w, yBot - yTop)
+
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
   ctx.shadowColor = 'rgba(0,0,0,.45)'
   ctx.shadowBlur = u * 0.012
-  ctx.fillStyle = 'rgba(255,255,255,.82)'
+  ctx.fillStyle = 'rgba(255,255,255,.9)'
   ctx.font = `italic 400 ${nName}px PosterSerif, Georgia, serif`
   ctx.fillText(sNames, (w - ctx.measureText(sNames).width) / 2, yName)
   if (sDate) {
