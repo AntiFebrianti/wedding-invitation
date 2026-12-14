@@ -108,7 +108,10 @@ export function AlbumView({ sToken = '', onClose }) {
         .then((p) => {
           if (x.vCtl.bCancel) { deleteOwn(p.PhotoId).catch(() => {}); return }   // batal tepat saat selesai
           patch(x.iId, { sStatus: 'ok', vFile: null, iPhotoId: p.PhotoId })
-          if (x.sGroup === vView.current) setPhotos((a) => [p, ...a])
+          if (x.sGroup === vView.current) {
+            setPhotos((a) => [p, ...a])
+            setV((d) => (d ? { ...d, Count: (d.Count || 0) + 1 } : d))   // angka "Foto tamu (n)" ikut bertambah
+          }
         })
         .catch((e) => { if (!e.bCancel) patch(x.iId, { sStatus: 'err', sErr: e.message, bTaken: false }) })
         .finally(() => { vRunning.current -= 1; setQueue((a) => { setTimeout(() => pump(a)); return a }) })
@@ -126,6 +129,7 @@ export function AlbumView({ sToken = '', onClose }) {
     if (iQueueId) patch(iQueueId, { sStatus: 'del' })
     try {
       await deleteOwn(iPhotoId)
+      if (aPhotos.some((p) => p.PhotoId === iPhotoId)) setV((d) => (d ? { ...d, Count: Math.max(0, (d.Count || 0) - 1) } : d))
       setPhotos((a) => a.filter((p) => p.PhotoId !== iPhotoId))
       if (iQueueId) drop(iQueueId)
     } catch (e) {

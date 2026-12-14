@@ -10,6 +10,8 @@ import re
 import secrets
 from datetime import timedelta
 
+from pymongo.errors import DuplicateKeyError
+
 from core.audit import write_audit
 from core.database import col
 from core.errors import AppError, bad, not_found
@@ -157,7 +159,10 @@ def add_photo(vDb, vBody: dict) -> dict:
             "VURL": image_url(sPublicId, sVersion, sFormat), "IWIDTH": int(vBody.get("width") or 0) or None,
             "IHEIGHT": int(vBody.get("height") or 0) or None, "NBYTES": int(vBody.get("bytes") or 0),
             "IGUESTID": vGuest["IGUESTID"] if vGuest else None, "VUPNAME": sName, "BHIDDEN": "N", "VDELKEY": _hash(sKey), "DCREATED": now_utc()}
-    vDb[col("TXNGPHOTOS")].insert_one(vDoc)
+    try:
+        vDb[col("TXNGPHOTOS")].insert_one(vDoc)
+    except DuplicateKeyError:   # balasan unggahan yang sama terkirim dua kali bersamaan
+        return photo_res(vDb[col("TXNGPHOTOS")].find_one({"VPUBID": sPublicId}))
     return {**photo_res(vDoc), "DeleteKey": sKey}
 
 

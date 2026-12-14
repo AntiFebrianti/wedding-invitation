@@ -10,7 +10,7 @@ Undangan pernikahan digital + dashboard admin. Gratis kecuali domain.
 | Foto & musik | — | Cloudinary (unggah langsung dari browser) |
 
 Penamaan mengikuti standar myfinaa: collection `MYWUDINV_MST…/TXN…/LOG…`, index `MUD…_PK` / `IX_<IDENT>_UDINV_n`,
-field berawalan I/V/D/B/N/A, variabel berawalan v/s/n/b/a/i, respons `{Status, Message, Data}`, menu `MYWUDINV001–008`.
+field berawalan I/V/D/B/N/A, variabel berawalan v/s/n/b/a/i, respons `{Status, Message, Data}`, menu `MYWUDINV001–011`.
 
 ```
 wedding-invitation/
@@ -19,7 +19,7 @@ wedding-invitation/
 │  ├─ core/                  settings, database, keamanan, sesi, audit, sequence, Cloudinary
 │  ├─ routers/               1 file per menu (+ auth, invitation, export, health)
 │  ├─ services/<modul>/      logika bisnis per menu
-│  └─ scripts/               init_db.py, create_user.py
+│  └─ scripts/               init_db.py, create_user.py, copy_content.py, download_album.py
 └─ frontend/
    └─ src/
       ├─ shared/             api, login, layout, komponen UI, format, unggah media
@@ -75,7 +75,7 @@ copy .env.example .env                # lalu isi .env di VS Code
 python -c "import secrets; print(secrets.token_urlsafe(64))"   # tempel ke JWT_SECRET_KEY
 python -m scripts.init_db             # buat collection, index, data awal
 python -m scripts.create_user         # buat akun admin asep, lalu ulangi untuk anti
-uvicorn app:app --reload              # API: http://127.0.0.1:8000/api/health
+uvicorn app:app --reload --port 8020  # API: http://127.0.0.1:8020/api/health
 ```
 
 Terminal kedua:
@@ -83,7 +83,7 @@ Terminal kedua:
 ```powershell
 cd C:\Projects\wedding-invitation\frontend
 npm install
-npm run dev                           # buka http://localhost:5173/admin
+npm run dev                           # buka http://localhost:5180/admin
 ```
 
 ## 5. Simpan ke GitHub
@@ -112,6 +112,7 @@ Pastikan `backend/.env` **tidak** ikut (sudah diblokir `.gitignore`; cek dengan 
 | `JWT_SECRET_KEY` | token baru (beda dari laptop) |
 | `FRONTEND_ORIGIN` | `https://<domain-undangan>` |
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` / `_FOLDER` | dari Cloudinary |
+| `ADMIN_GATE_KEY` | kunci gerbang admin, min. 24 karakter (buka `https://<domain>/admin#k=<kunci>` sekali per perangkat) |
 
 Catat alamat backend, mis. `https://wedding-invitation-api.vercel.app`, cek `/api/health`.
 
@@ -119,7 +120,9 @@ Catat alamat backend, mis. `https://wedding-invitation-api.vercel.app`, cek `/ap
 Add New Project → repo yang sama → *Root Directory* `frontend` → Deploy → Settings → Domains → tambah domain.
 
 **Isi database produksi** (dari laptop): di `backend\.env` ubah sementara `MONGODB_DB=DBMYWINV`, jalankan
-`python -m scripts.init_db` dan `python -m scripts.create_user`, lalu kembalikan ke `DVMYWINV`.
+`python -m scripts.init_db`, `python -m scripts.create_user`, dan `python -m scripts.copy_content` (salin konten dari
+development), lalu kembalikan ke `DVMYWINV`. Langkah lengkap, ganti domain, dan kembali ke development: dokumen
+"Panduan database produksi, ganti domain, dan kembali ke development".
 
 Admin: `https://<domain>/admin` · Tamu: `https://<domain>/inv/<token>` (link dibuat otomatis per tamu).
 

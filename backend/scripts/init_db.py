@@ -45,6 +45,12 @@ aSCHEMA = [
     ("MSTGIFTACCS", "IACCID", "MUDGFACC_PK", []),
     ("MSTADDRS", "IADDRID", "MUDADDR_PK", [_ix("MUDADDR_UK_1", ["VSIDE"], unique=True)]),
     ("MSTMUSICS", "IMUSICID", "MUDMUSIC_PK", []),
+    # Album foto tamu (MYWUDINV010) & daftar kado (MYWUDINV011)
+    ("TXNGPHOTOS", "IGPHOTOID", "XUDGPHOT_PK", [
+        _ix("XUDGPHOT_UK_1", ["VPUBID"], unique=True),
+        _ix("IX_TXNGPHOTOS_UDINV_1", ["VGROUP", "BHIDDEN", "IGPHOTOID"]),
+    ]),
+    ("TXNGIFTRECS", "IGIFTRECID", "XUDGFREC_PK", [_ix("IX_TXNGIFTRECS_UDINV_1", ["IGUESTID", "BACTIVE"])]),
     ("LOGAUDITS", "IAUDITID", "LUDAUDIT_PK", [_ix("IX_LOGAUDITS_UDINV_1", ["DLOGDT"])]),
     ("MSTSEQS", "VSEQNM", "MUDSEQ_PK", []),
 ]
