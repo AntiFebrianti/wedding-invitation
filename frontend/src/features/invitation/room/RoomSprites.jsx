@@ -26,13 +26,27 @@ const confetti = (aColors) => Array.from({ length: 16 }, (_, i) => {
 })
 const pct = ([l, t, w, h]) => ({ left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` })
 
+// Engsel daun tertutup = tepat di engsel daun terbuka (tepi kusen dalam).
+// Gambar daun tertutup lebih lebar dari bukaan jendela, jadi titik putarnya bukan di tepi gambar:
+// daun tertutup harus melebar dari titik yang sama tempat daun terbuka menghilang, supaya tidak muncul dari luar kusen.
+function hinges(aSprites) {
+  const get = (sCls) => aSprites.find((v) => v[5] === sCls)
+  const [vSl, vSr, vDl, vDr] = ['ra-shut-l', 'ra-shut-r', 'ra-door-l', 'ra-door-r'].map(get)
+  if (!vSl || !vSr || !vDl || !vDr) return {}
+  return {
+    'ra-door-l': `${(((vSl[1] + vSl[3]) - vDl[1]) / vDl[3]) * 100}% 50%`,
+    'ra-door-r': `${((vSr[1] - vDr[1]) / vDr[3]) * 100}% 50%`,
+  }
+}
+
 export default function RoomSprites({ vSet }) {
   const { aSprites, vFx } = vSet
   const aConfetti = confetti(vFx.aColors)
+  const vHinge = hinges(aSprites)
   return (
     <div className="pointer-events-none absolute inset-0">
       {aSprites.map(([sImg, l, t, w, h, sCls], i) => (
-        <img key={i} src={sImg} alt="" draggable="false" className={`ra absolute ${sCls}`} style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` }} />
+        <img key={i} src={sImg} alt="" draggable="false" className={`ra absolute ${sCls}`} style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, transformOrigin: vHinge[sCls] }} />
       ))}
 
       {/* cahaya pintu: kaca atas berpendar terus; lorong memancarkan cahaya saat pintu terbuka */}
