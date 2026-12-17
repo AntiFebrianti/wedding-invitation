@@ -25,7 +25,7 @@ function spaced(ctx, sText, x, y, nSp) {
 const isHeic = (vFile) => /hei[cf]/i.test(vFile.type) || /\.hei[cf]$/i.test(vFile.name || '')
 
 // Baca foto jadi bitmap; HEIC yang tidak didukung browser diubah dulu ke JPEG
-async function decode(vFile) {
+export async function decode(vFile) {
   try { return await createImageBitmap(vFile) } catch { /* format tidak didukung browser */ }
   if (!isHeic(vFile)) return null
   try {

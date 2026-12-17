@@ -3,15 +3,16 @@
 // - /album           : dari QR di meja -> tamu memilih folder Keluarga / Teman (diingat di HP)
 // - /album/:sToken   : dari link undangan -> folder otomatis sesuai kategori tamu, nama tamu ikut tercatat
 // - Ambil Foto (kamera HP) / Pilih dari Galeri -> cap kecil nama + tanggal -> antrean unggah (progres, batal, hapus, coba lagi)
+// - Buat Foto Berbingkai (bila diaktifkan admin): 1-3 foto dalam template -> hasil gabungan masuk antrean yang sama, tanpa cap
 // - Album di aplikasi tampil bila admin mengaktifkan "lihat album"; link Google Drive selalu tampil bila diisi
 // - Tamu hanya melihat folder kelompoknya (Keluarga tidak melihat album Teman, dan sebaliknya)
 // - Dipakai juga di dalam undangan (AlbumView + onClose): tampil di bingkai HP dengan tombol tutup
 // =========================
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, ImagePlus, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Camera, Frame, ImagePlus, X } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { apiFetch } from '../../shared/api.service.js'
-import { dateLabel } from './albumDates.js'
+import { dateLabel, dayDateLabel } from './albumDates.js'
 import DriveLink from './DriveLink.jsx'
 import AlbumGrid from './AlbumGrid.jsx'
 import AlbumQueue from './AlbumQueue.jsx'
@@ -23,6 +24,7 @@ const sKEY_NAME = 'mud.albumName'
 const store = (k, v) => { try { localStorage.setItem(k, v) } catch { /* mode privat */ } }
 const read = (k) => { try { return localStorage.getItem(k) || '' } catch { return '' } }
 const nPARALLEL = 2
+const FrameMaker = lazy(() => import('./FrameMaker.jsx'))
 
 function Shell({ onClose, sTheme, children }) {
   return (
@@ -51,6 +53,7 @@ export function AlbumView({ sToken = '', onClose }) {
   const [bMore, setMore] = useState(false)
   const [bLoading, setLoading] = useState(false)
   const [aQueue, setQueue] = useState([])
+  const [bFrame, setFrame] = useState(false)
   const vRunning = useRef(0)
   const vView = useRef('')   // folder yang sedang dilihat di grid
   const vCam = useRef(null)
@@ -104,7 +107,7 @@ export function AlbumView({ sToken = '', onClose }) {
       x.bTaken = true
       vRunning.current += 1
       patch(x.iId, { sStatus: 'up', nPct: 0 })
-      uploadAlbumPhoto(x.vFile, { sGroup: x.sGroup, sToken, sName: read(sKEY_NAME), vMark: vMark.current }, (n) => patch(x.iId, { nPct: n }), x.vCtl)
+      uploadAlbumPhoto(x.vFile, { sGroup: x.sGroup, sToken, sName: read(sKEY_NAME), vMark: x.bNoMark ? null : vMark.current }, (n) => patch(x.iId, { nPct: n }), x.vCtl)
         .then((p) => {
           if (x.vCtl.bCancel) { deleteOwn(p.PhotoId).catch(() => {}); return }   // batal tepat saat selesai
           patch(x.iId, { sStatus: 'ok', vFile: null, iPhotoId: p.PhotoId })
@@ -118,8 +121,9 @@ export function AlbumView({ sToken = '', onClose }) {
     })
   }, [sToken])
 
-  const addFiles = (aFiles) => {
-    const aNew = [...aFiles].map((f, i) => ({ iId: Date.now() + i, vFile: f, sLabel: f.name, sThumb: URL.createObjectURL(f), sGroup, sStatus: 'wait', nPct: 0, vCtl: { bCancel: false } }))
+  // bNoMark: foto berbingkai (nama & tanggal sudah ada di bingkai)
+  const addFiles = (aFiles, bNoMark = false) => {
+    const aNew = [...aFiles].map((f, i) => ({ iId: Date.now() + i, vFile: f, sLabel: f.name, sThumb: URL.createObjectURL(f), sGroup, sStatus: 'wait', nPct: 0, vCtl: { bCancel: false }, bNoMark }))
     setQueue((a) => { const aAll = [...aNew, ...a].slice(0, 200); setTimeout(() => pump(aAll)); return aAll })
   }
   const retry = (x) => setQueue((a) => { const aAll = a.map((y) => (y.iId === x.iId ? { ...y, sStatus: 'wait', sErr: '', vCtl: { bCancel: false } } : y)); setTimeout(() => pump(aAll)); return aAll })
@@ -137,6 +141,7 @@ export function AlbumView({ sToken = '', onClose }) {
       window.alert(e.message || 'Foto gagal dihapus')
     }
   }
+  const vFrameText = useMemo(() => (v ? { sNames: [v.Couple.Bride, v.Couple.Groom].filter(Boolean).join(' & '), sDate: dayDateLabel(v.EventDate), sTag: v.Hashtag || '' } : null), [v])
   const pick = (s) => { setGroup(s); store(sKEY_GROUP, s); load(s) }
 
   // Tutup album (versi di dalam undangan): unggahan yang belum selesai ikut terhenti
@@ -176,7 +181,9 @@ export function AlbumView({ sToken = '', onClose }) {
             <button disabled={!sGroup} onClick={() => vCam.current?.click()} className="flex flex-col items-center gap-1.5 rounded-2xl bg-sky-500 py-5 text-sm font-semibold shadow-lg shadow-sky-500/25 disabled:opacity-40"><Camera size={26} />Ambil Foto</button>
             <button disabled={!sGroup} onClick={() => vGal.current?.click()} className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/20 bg-white/10 py-5 text-sm font-semibold disabled:opacity-40"><ImagePlus size={26} />Pilih dari Galeri</button>
           </div>
+          {a.Frame && <button disabled={!sGroup} onClick={() => setFrame(true)} className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 py-3 text-sm font-semibold disabled:opacity-40"><Frame size={18} />Buat Foto Berbingkai</button>}
           {!sGroup && <p className="mt-2 text-center text-[11px] text-amber-300">Pilih Keluarga atau Teman dulu.</p>}
+          {bFrame && <Suspense fallback={null}><FrameMaker vText={vFrameText} onClose={() => setFrame(false)} onDone={(f) => { setFrame(false); addFiles([f], true) }} /></Suspense>}
           <AlbumQueue aQueue={aQueue} bBusy={bBusy} onCancel={cancel} onRetry={retry} onDelete={(x) => removeOwn(x.iPhotoId, x.iId)} />
         </section>
       ) : (

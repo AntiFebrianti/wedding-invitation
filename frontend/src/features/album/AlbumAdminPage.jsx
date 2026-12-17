@@ -43,6 +43,9 @@ function SettingsCard({ vAlbum, onSave }) {
         <Field sLabel="Album terlihat di aplikasi" sHint="Mati = tamu hanya bisa mengunggah (dan melihat link Google Drive bila diisi).">
           <Segmented aOptions={[[true, 'Tampil'], [false, 'Sembunyi']]} sValue={vAlbum.View} onChange={(b) => onSave({ albumView: b })} />
         </Field>
+        <Field sLabel="Foto berbingkai" sHint="Tombol 'Buat Foto Berbingkai' untuk tamu: template Koran, Minimalis, Elegan (1–3 foto, portrait/landscape). Matikan bila membebani di hari H.">
+          <Segmented aOptions={[[true, 'Aktif'], [false, 'Mati']]} sValue={vAlbum.Frame} onChange={(b) => onSave({ albumFrame: b })} />
+        </Field>
         <Field sLabel="Link Google Drive · Keluarga" sHint="Akses folder: Siapa saja yang memiliki link → Pelihat."><Input value={vUrl.kel} onChange={(e) => setUrl({ ...vUrl, kel: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
         <Field sLabel="Link Google Drive · Teman" sHint="Kosong = tombol Drive tidak ditampilkan."><Input value={vUrl.tmn} onChange={(e) => setUrl({ ...vUrl, tmn: e.target.value })} placeholder="https://drive.google.com/drive/folders/…" /></Field>
       </div>

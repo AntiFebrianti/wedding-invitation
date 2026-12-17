@@ -53,6 +53,7 @@ class ConfigIn(BaseModel):
     posterPhoto: str | None = Field(default=None, max_length=600)
     albumUpload: bool | None = None
     albumView: bool | None = None
+    albumFrame: bool | None = None
     albumKelUrl: str | None = Field(default=None, max_length=300)
     albumTmnUrl: str | None = Field(default=None, max_length=300)
     albumDrive: str | None = Field(default=None, max_length=10)

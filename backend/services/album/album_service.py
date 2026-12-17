@@ -3,6 +3,7 @@
 # - Tamu dari link undangan: folder otomatis dari kategori tamu (nama kategori berisi "keluarga" -> KELUARGA, lainnya TEMAN)
 # - Tamu dari QR meja (tanpa token): memilih folder sendiri
 # - Unggah dibuka/ditutup admin (BALBUMUP); album bisa dilihat di aplikasi bila BALBUMVIEW = Y
+# - Foto berbingkai (template koran / minimalis / elegan, dibuat di HP tamu) bisa dimatikan admin (BALBUMFRAME)
 # - Foto disembunyikan admin tidak tampil; hapus permanen hanya untuk foto yang sudah disembunyikan
 # =========================
 import hashlib
@@ -29,6 +30,7 @@ rPUBLIC_ID = re.compile(r"^[A-Za-z0-9_\-/]{1,200}$")
 
 def album_config(vCfg: dict) -> dict:
     return {"Upload": vCfg.get("BALBUMUP") == "Y", "View": vCfg.get("BALBUMVIEW") == "Y",
+            "Frame": vCfg.get("BALBUMFRAME", "Y") != "N",   # tombol "Buat Foto Berbingkai" (default aktif)
             "Urls": {"KELUARGA": vCfg.get("VALBUMKELURL", ""), "TEMAN": vCfg.get("VALBUMTMNURL", "")},
             "DriveMode": vCfg.get("VALBUMDRIVE") or "AUTO", "DriveState": drive_state(vCfg)["State"]}
 
@@ -107,7 +109,7 @@ def public_album(vDb, sToken: str, sGroup: str, iBefore: int | None) -> dict:
     vGuest = _guest(vDb, sToken)
     sMine = group_of_guest(vDb, vGuest) if vGuest else None
     sGroup = sMine or ((sGroup or "").upper() if (sGroup or "").upper() in aGROUPS else None)
-    vAlbum = {"Upload": vFull["Upload"], "View": vFull["View"], "Drive": drive_info(vCfg, sGroup)}
+    vAlbum = {"Upload": vFull["Upload"], "View": vFull["View"], "Frame": vFull["Frame"], "Drive": drive_info(vCfg, sGroup)}
     aPhotos, nCount, bMore = [], 0, False
     if vAlbum["View"] and sGroup:
         vBase = {"BHIDDEN": {"$ne": "Y"}, "VGROUP": sGroup}

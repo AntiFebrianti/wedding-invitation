@@ -7,6 +7,11 @@ const aMON = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'A
 const parse = (sDate) => { const [y, m, d] = sDate.split('-').map(Number); return new Date(y, m - 1, d) }
 const fmt = (d, bYear = true) => `${d.getDate()} ${aMON[d.getMonth()]}${bYear ? ` ${d.getFullYear()}` : ''}`
 
+const aDAY = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+
+// "Sabtu, 29 Mei 2027" (foto berbingkai)
+export const dayDateLabel = (sDate) => (sDate ? `${aDAY[parse(sDate).getDay()]}, ${fmt(parse(sDate))}` : '')
+
 // "29 Mei 2027" (cap foto, tanggal mulai akses)
 export const dateLabel = (sDate) => (sDate ? fmt(parse(sDate)) : '')
 

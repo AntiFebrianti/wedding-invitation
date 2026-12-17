@@ -38,7 +38,7 @@ aCONFIG_FIELDS = [
     ("souvRsv", "NSOUVRSV", "i"),   # cadangan souvenir (%)
     ("posterPhoto", "VPOSTERPHOTO", "s"),   # foto berdua untuk undangan cetak/poster (+ #fp titik fokus)
     # Album tamu (MYWUDINV010): unggah dibuka, album terlihat di aplikasi, link folder Google Drive per kelompok
-    ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"),
+    ("albumUpload", "BALBUMUP", "b"), ("albumView", "BALBUMVIEW", "b"), ("albumFrame", "BALBUMFRAME", "b"),
     ("albumKelUrl", "VALBUMKELURL", "s"), ("albumTmnUrl", "VALBUMTMNURL", "s"),
     ("albumDrive", "VALBUMDRIVE", "s"),   # akses tombol Google Drive: AUTO (H+1 s/d H+30) / OPEN / CLOSED
     ("theme", "VTHEME", "s"),   # tema warna undangan tamu: DEFAULT (biru gelap) / BLUSH (Romantic Blush: ivory & navy)
@@ -63,7 +63,7 @@ def default_config() -> dict:
         "ACOVERURLS": [], "ABGURLS": [], "IMUSICID": None, "NMUSICVOL": 60,
         "VWATPL": dft.sDEFAULT_TEMPLATE, "VANIMMODE": "SOFT", "VGLASSMODE": "BLUR", "BARCHIVED": "N", "BROOMMODE": "N", "IROOMMUSICID": None,
         "NASMSINGLE": 1, "NASMPARTNER": 2, "NASMFAMILY": 4, "NASMGROUP": 50, "NSOUVRSV": 10, "VPOSTERPHOTO": "",
-        "BALBUMUP": "N", "BALBUMVIEW": "N", "VALBUMKELURL": "", "VALBUMTMNURL": "", "VALBUMDRIVE": "AUTO",
+        "BALBUMUP": "N", "BALBUMVIEW": "N", "BALBUMFRAME": "Y", "VALBUMKELURL": "", "VALBUMTMNURL": "", "VALBUMDRIVE": "AUTO",
         "VTHEME": "DEFAULT",
     }
 
