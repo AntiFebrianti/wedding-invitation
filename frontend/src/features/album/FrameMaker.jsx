@@ -1,7 +1,7 @@
 // =========================
 // PEMBUAT FOTO BERBINGKAI (tamu)
 // - Pilih template (Koran / Minimalis / Elegan), Portrait / Landscape, 1–3 foto
-// - Ketuk kotak -> isi dari kamera atau galeri (galeri bisa pilih beberapa: mengisi kotak kosong berurutan)
+// - Ketuk kotak kosong -> langsung buka galeri; tombol Kamera/Galeri untuk kotak terpilih (galeri bisa pilih beberapa: mengisi kotak kosong berurutan)
 // - Geser foto untuk atur posisi, cubit (2 jari) / slider untuk zoom
 // - "Unggah ke Album" -> hasil gabungan masuk antrean unggah biasa (tanpa cap, teks sudah di bingkai)
 // Dimuat terpisah (lazy) agar font & gambar template tidak membebani album/undangan.
@@ -34,6 +34,7 @@ export default function FrameMaker({ vText, onDone, onClose }) {
   const vGal = useRef(null)
   const vTouch = useRef({ aPts: new Map() })
   const vRaf = useRef(0)
+  const vRoot = useRef(null)
   const { w: W, h: H } = frameSize(bLand)
 
   useEffect(() => { loadFrameAssets().then(setAssets).catch(() => setErr('Template gagal dimuat. Periksa koneksi lalu coba lagi.')) }, [])
@@ -41,9 +42,10 @@ export default function FrameMaker({ vText, onDone, onClose }) {
   // Kunci gulir halaman di belakang selama pembuat bingkai terbuka
   useEffect(() => { const s = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = s } }, [])
 
-  // Ukuran pratinjau: selebar layar, tinggi maks 56% layar
+  // Ukuran pratinjau: selebar wadah, tinggi maks 45% wadah (di undangan wadahnya bingkai HP, bukan layar penuh)
+  // agar tombol tetap terlihat dan masih ada ruang untuk menggulir di luar pratinjau
   useEffect(() => {
-    const fit = () => setCss(Math.min(vWrap.current?.clientWidth || 300, (window.innerHeight * 0.56 * W) / H))
+    const fit = () => setCss(Math.min(vWrap.current?.clientWidth || 300, ((vRoot.current?.clientHeight || window.innerHeight) * 0.45 * W) / H))
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
@@ -93,6 +95,8 @@ export default function FrameMaker({ vText, onDone, onClose }) {
       const i = hit(p)
       if (i < 0) return
       t.i = i
+      t.p0 = p
+      t.bMoved = false
       if (i !== iSel) setSel(i)
     }
     e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -106,6 +110,7 @@ export default function FrameMaker({ vText, onDone, onClose }) {
     const p = toFull(e)
     const prev = t.aPts.get(e.pointerId)
     t.aPts.set(e.pointerId, p)
+    if (Math.hypot(p.x - t.p0.x, p.y - t.p0.y) > W * 0.01) t.bMoved = true
     if (!v) return
     const vv = slotView(vRects.current[t.i], v)
     if (t.aPts.size >= 2) {
@@ -124,7 +129,10 @@ export default function FrameMaker({ vText, onDone, onClose }) {
     const t = vTouch.current
     t.aPts.delete(e.pointerId)
     t.nDist = 0
-    if (t.aPts.size === 0) setTick((x) => x + 1)
+    if (t.aPts.size === 0) {
+      setTick((x) => x + 1)
+      if (e.type === 'pointerup' && !t.bMoved && !vSlots.current[t.i] && !sBusy) vGal.current?.click()   // ketuk kotak kosong
+    }
   }
 
   // ---------- isi kotak ----------
@@ -167,7 +175,7 @@ export default function FrameMaker({ vText, onDone, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-950/95 px-4 pb-8 pt-4 text-white backdrop-blur-sm">
+    <div ref={vRoot} className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-slate-950/95 px-4 pb-8 pt-4 text-white backdrop-blur-sm">
       <div className="mx-auto max-w-md">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">Foto Berbingkai</h2>
@@ -185,9 +193,9 @@ export default function FrameMaker({ vText, onDone, onClose }) {
           {sErr ? <p className="py-16 text-center text-sm text-amber-300">{sErr}</p>
             : !vAssets ? <p className="flex items-center gap-2 py-16 text-sm text-slate-300"><Loader2 size={16} className="animate-spin" />Memuat template…</p>
               : <canvas ref={vCanvas} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-                style={{ width: nCss, height: (nCss * H) / W, touchAction: 'none' }} className="rounded-md shadow-2xl shadow-black/50" />}
+                style={{ width: nCss, height: (nCss * H) / W, touchAction: aUsed.some(Boolean) ? 'none' : 'pan-y' }} className="rounded-md shadow-2xl shadow-black/50" />}
         </div>
-        <p className="mt-2 text-center text-[11px] text-slate-400">{n > 1 ? 'Ketuk kotak untuk memilih. ' : ''}Geser foto untuk atur posisi, cubit dua jari untuk zoom.</p>
+        <p className="mt-2 text-center text-[11px] text-slate-400">Ketuk kotak kosong untuk menambah foto. Geser foto untuk atur posisi, cubit dua jari untuk zoom.</p>
 
         {vAssets && (
           <div className="mt-3 rounded-2xl border border-white/15 bg-white/5 p-3">

@@ -33,8 +33,7 @@ export async function loadSlot(vFile) {
 // Lepas memori kanvas (penting di HP: 3 foto x 2600 px ± 80 MB)
 export function freeSlot(v) {
   if (!v) return
-  v.vFull.width = 0
-  v.vPrev.width = 0
+  ;[v.vFull, v.vPrev, v.vFullG, v.vPrevG].forEach((c) => { if (c) c.width = 0 })
 }
 
 // Hasil akhir ukuran penuh -> File JPEG (±1,5–3 MB), siap masuk antrean unggah

@@ -1,6 +1,6 @@
 // =========================
 // TEMPLATE FOTO BERBINGKAI (digambar di kanvas, tanpa gambar template jadi)
-// - 3 template: KORAN (Memory Report), MINIMAL (bingkai hitam + AA), ELEGAN (ivory + garis emas + daun)
+// - 3 template: KORAN (Memory Report, foto otomatis hitam-putih), MINIMAL (bingkai hitam + AA), ELEGAN (ivory + garis emas + daun)
 // - Portrait 2400x3200 / landscape 3200x2400, 1-3 kotak foto
 // - Teks (nama, tanggal, hashtag) dari data admin; teks Inggris koran tetap
 // - Satu fungsi gambar untuk pratinjau (kanvas kecil, ctx.scale) dan hasil akhir (ukuran penuh)
@@ -89,14 +89,38 @@ export function slotView(r, vSlot) {
   return { x, y, w, h }
 }
 
-function drawSlot(ctx, r, vSlot, bFull) {
+// Hitam-putih (template Koran): dibuat sekali per foto lalu disimpan di slot.
+// Tidak memakai ctx.filter karena belum didukung semua browser HP (Safari).
+function gray(vSrc) {
+  const c = document.createElement('canvas')
+  c.width = vSrc.width; c.height = vSrc.height
+  const x = c.getContext('2d', { willReadFrequently: true })
+  x.drawImage(vSrc, 0, 0)
+  const v = x.getImageData(0, 0, c.width, c.height)
+  const d = v.data
+  for (let i = 0; i < d.length; i += 4) {
+    const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
+    const y = Math.max(0, Math.min(255, (l - 128) * 1.12 + 128))   // sedikit lebih kontras, khas foto koran
+    d[i] = y; d[i + 1] = y; d[i + 2] = y
+  }
+  x.putImageData(v, 0, 0)
+  return c
+}
+
+function pick(vSlot, bFull, bGray) {
+  if (!bGray) return bFull ? vSlot.vFull : vSlot.vPrev
+  if (bFull) return (vSlot.vFullG ||= gray(vSlot.vFull))
+  return (vSlot.vPrevG ||= gray(vSlot.vPrev))
+}
+
+function drawSlot(ctx, r, vSlot, bFull, bGray) {
   ctx.save()
   ctx.beginPath()
   ctx.rect(r.x, r.y, r.w, r.h)
   ctx.clip()
   if (vSlot?.vFull) {
     const v = slotView(r, vSlot)
-    ctx.drawImage(bFull ? vSlot.vFull : vSlot.vPrev, v.x, v.y, v.w, v.h)
+    ctx.drawImage(pick(vSlot, bFull, bGray), v.x, v.y, v.w, v.h)
   } else {
     // kotak kosong (hanya terlihat di pratinjau; unggah butuh semua kotak terisi)
     ctx.fillStyle = 'rgba(120,120,120,.28)'
@@ -273,7 +297,7 @@ export function drawFrame(ctx, { sTpl, bLand, n, aSlots, vText, vAssets, nScale 
   ctx.save()
   ctx.scale(nScale, nScale)
   const { aR, fnEdge, fnAfter } = (vDRAW[sTpl] || koran)(ctx, W, H, n, bLand, vText, vAssets)
-  aR.forEach((r, i) => { drawSlot(ctx, r, aSlots[i], nScale === 1); fnEdge(r) })
+  aR.forEach((r, i) => { drawSlot(ctx, r, aSlots[i], nScale === 1, sTpl === 'KORAN'); fnEdge(r) })
   fnAfter?.()
   ctx.restore()
   return aR
